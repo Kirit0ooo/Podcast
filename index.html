@@ -2,1087 +2,573 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>Podcast Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>Player</title>
   <link rel="icon" href="podcast.png">
   <style>
-    /* ============================================
-       IMPROVED PODCAST PLAYER - UI/UX ENHANCEMENTS
-       ============================================ */
-    :root {
-      --accent: #1db954;
-      --accent-hover: #1ed760;
-      --accent-glow: rgba(29, 185, 84, 0.3);
-      --bg-primary: #121212;
-      --bg-secondary: #181818;
-      --bg-tertiary: #282828;
-      --bg-elevated: #2a2a2a;
-      --text-primary: #ffffff;
-      --text-secondary: #b3b3b3;
-      --text-muted: #6a6a6a;
-      --border-color: #282828;
-      --error-bg: #e22134;
-      --success-bg: #1db954;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-      --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.6);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-      --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      min-height: 100vh;
-      line-height: 1.5;
+      background: #f5f9fe;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      color: #1a2c3e;
+      line-height: 1.4;
+      padding-bottom: 10rem;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--bg-tertiary);
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--text-muted);
-    }
-
-    /* Header */
-    .player-header {
+    .sticky-header {
       position: sticky;
       top: 0;
-      background: linear-gradient(180deg, rgba(42,42,42,0.98) 0%, var(--bg-secondary) 100%);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 16px 12px;
-      z-index: 50;
-      box-shadow: var(--shadow);
+      background: #f5f9fe;
+      z-index: 20;
+      padding-top: 0.75rem;
+      border-bottom: 1px solid #e2edf2;
+      margin-bottom: 1rem;
     }
 
-    .player-content {
-      max-width: 1200px;
-      margin: 0 auto;
+    .header {
+      text-align: center;
+      padding: 0.5rem 1rem 0.25rem 1rem;
     }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .logo-icon {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .logo-icon svg {
-      width: 18px;
-      height: 18px;
-      fill: #000;
-    }
-
-    .player-title-container {
-      overflow: hidden;
-      flex: 1;
-      mask-image: linear-gradient(90deg, transparent 0%, black 3%, black 97%, transparent 100%);
-    }
-    .player-title {
-      font-size: 16px;
+    .header h1 {
+      font-size: 1.6rem;
       font-weight: 700;
-      white-space: nowrap;
-      display: inline-block;
+      background: linear-gradient(135deg, #1e6f5c, #289672);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.2px;
     }
-    .player-title.scroll {
-      animation: marquee 18s linear infinite;
-    }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .player-date {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
+    .header p {
+      font-size: 0.75rem;
+      color: #5e7e9c;
+      margin-top: 0.2rem;
     }
 
-    /* Controls */
-    .controls-grid {
+    .category-bar {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .main-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .seek-group {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      background: var(--bg-tertiary);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-    }
-    .seek-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      border-radius: var(--radius-sm);
-    }
-    .seek-btn:hover {
-      color: var(--text-primary);
-      background: rgba(255,255,255,0.05);
-    }
-    .seek-btn svg {
-      width: 14px;
-      height: 14px;
-      fill: currentColor;
-    }
-
-    .play-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .control-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      cursor: pointer;
-      padding: 8px;
-      border-radius: 30%;
-      transition: var(--transition-smooth);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .control-btn:hover {
-      color: var(--text-primary);
-      transform: scale(1.1);
-    }
-    .control-btn.primary {
-      width: 48px;
-      height: 48px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
-      color: #000;
-      box-shadow: 0 4px 12px rgba(29,185,84,0.4);
-    }
-    .control-btn svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-    }
-    .control-btn.primary svg {
-      width: 26px;
-      height: 26px;
-    }
-
-    .progress-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-    }
-    .time-display {
-      font-size: 12px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      min-width: 40px;
-    }
-    .progress-bar-wrapper {
-      flex: 1;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .progress-bar {
-      width: 100%;
-      height: 4px;
-      background: var(--bg-tertiary);
-      border-radius: 2px;
-      position: relative;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
-      border-radius: 2px;
-      width: 0%;
-    }
-    .progress-bar-wrapper:hover .progress-bar {
-      height: 6px;
-    }
-    .progress-fill::after {
-      content: '';
-      position: absolute;
-      right: -4px;
-      top: 50%;
-      transform: translateY(-50%) scale(0);
-      width: 12px;
-      height: 12px;
-      background: var(--text-primary);
-      border-radius: 50%;
-      transition: transform 0.2s;
-    }
-    .progress-bar-wrapper:hover .progress-fill::after {
-      transform: translateY(-50%) scale(1);
-    }
-
-    .extra-tools {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .volume-container {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 100px;
-    }
-    .volume-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px;
-    }
-    .volume-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: var(--text-secondary);
-    }
-    .volume-slider {
-      flex: 1;
-      height: 4px;
-      background: var(--bg-tertiary);
-      border-radius: 2px;
-      cursor: pointer;
-    }
-    .volume-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--text-secondary) 0%, var(--text-primary) 100%);
-      border-radius: 2px;
-      width: 70%;
-    }
-
-    .speed-select {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
-    }
-    .speed-select:focus {
-      border-color: var(--accent);
-    }
-
-    .repeat-btn, .shuffle-btn, .help-btn, .sleep-btn {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .repeat-btn.active, .shuffle-btn.active {
-      background: var(--accent);
-      color: #000;
-      border-color: var(--accent);
-    }
-
-    /* Search */
-    .search-container {
-      background: var(--bg-primary);
-      padding: 12px 16px 8px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .search-input {
-      width: 100%;
-      padding: 12px 16px;
-      background: var(--bg-tertiary);
-      border: 1px solid transparent;
-      border-radius: var(--radius-md);
-      color: var(--text-primary);
-      font-size: 14px;
-    }
-    .search-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: var(--bg-elevated);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    /* Tabs */
-    .tabs-container {
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      padding: 0 16px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
+      flex-wrap: nowrap;
       overflow-x: auto;
-      scrollbar-width: none;
-      padding: 8px 0;
+      gap: 0.6rem;
+      padding: 0.6rem 1rem 0.8rem 1rem;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      background: #f5f9fe;
     }
-    .tabs::-webkit-scrollbar {
-      display: none;
+    .category-bar::-webkit-scrollbar {
+      height: 3px;
     }
-    .tab {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+    .cat-btn {
+      background: white;
+      border: 1px solid #d4e2ec;
+      padding: 0.45rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 40px;
+      color: #1e6f5c;
       white-space: nowrap;
-      transition: var(--transition-fast);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
     }
-    .tab:hover {
-      color: var(--text-primary);
-      background: var(--bg-tertiary);
+    .cat-btn:active {
+      transform: scale(0.96);
+      background: #e9f3ef;
     }
-    .tab.active {
-      background: var(--accent);
-      color: #000;
+    .cat-btn.active {
+      background: #1e6f5c;
+      border-color: #1e6f5c;
+      color: white;
+      box-shadow: 0 2px 6px rgba(30,111,92,0.2);
     }
 
-    /* Episode list */
-    .episodes-container {
-      max-width: 1200px;
+    .app-container {
+      max-width: 600px;
       margin: 0 auto;
-      padding: 20px 16px;
-    }
-    .episodes-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    .episodes-title {
-      font-size: 20px;
-      font-weight: 700;
-    }
-    .episodes-count {
-      font-size: 14px;
-      color: var(--text-secondary);
-      background: var(--bg-tertiary);
-      padding: 4px 12px;
-      border-radius: 20px;
+      padding: 0 1rem;
     }
 
-    .episode-list {
+    .episode-grid {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 0.9rem;
     }
 
     .episode-card {
-      background: var(--bg-secondary);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      border-left: 3px solid transparent;
-      transition: var(--transition-smooth);
-      cursor: pointer;
+      background: white;
+      border-radius: 1.25rem;
+      padding: 0.9rem;
+      box-shadow: 0 1px 4px rgba(0, 100, 255, 10);
+      border: 1px solid #eef3fa;
+      transition: all 0.15s;
     }
-    .episode-card:hover {
-      background: var(--bg-elevated);
-      transform: translateX(6px);
-      box-shadow: var(--shadow);
+    .episode-card:active {
+      transform: scale(0.99);
     }
-    .episode-card.playing {
-      border-left-color: var(--accent);
-      background: rgba(29,185,84,0.08);
-    }
-
-    .episode-info {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .category-badge {
+      background: #eef4f0;
+      border-radius: 30px;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #1e6f5c;
+      width: fit-content;
+      margin-bottom: 0.6rem;
     }
     .episode-title {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      margin-bottom: 0.4rem;
+      color: #0e3e32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .episode-meta {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--text-secondary);
+      gap: 1rem;
+      font-size: 0.65rem;
+      color: #6f8eaa;
+      margin: 0.4rem 0 0.7rem 0;
+      border-top: 1px solid #eef2f6;
+      padding-top: 0.5rem;
     }
-    .episode-progress {
-      width: 80px;
-      height: 4px;
-      background: var(--bg-tertiary);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .episode-progress-fill {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-    }
-    .episode-description {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-      display: none;
-      border-top: 1px dashed var(--border-color);
-      padding-top: 12px;
-    }
-    .episode-description.expanded {
-      display: block;
-    }
-    .episode-card-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 8px;
-    }
-    .desc-toggle, .retry-btn, .download-btn {
-      background: none;
+    .play-button {
+      background: #1e6f5c;
       border: none;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 12px;
-    }
-    .desc-toggle {
-      color: var(--text-secondary);
-      text-decoration: underline;
-    }
-    .retry-btn {
-      background: var(--error-bg);
       color: white;
-    }
-    .download-btn {
-      background: var(--accent);
-      color: #000;
-    }
-
-    /* Loading spinner */
-    .loading-spinner {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-radius: 50%;
-      border-top-color: var(--accent);
-      animation: spin 0.8s linear infinite;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Sleep timer modal */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      z-index: 300;
-      width: 280px;
-      box-shadow: var(--shadow-elevated);
-    }
-    .modal.active {
-      display: block;
-    }
-    .modal h3 {
-      margin-bottom: 16px;
-      color: var(--accent);
-    }
-    .modal button {
-      background: var(--bg-tertiary);
-      border: none;
-      color: var(--text-primary);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      margin: 4px;
-      cursor: pointer;
+      padding: 0.6rem 0;
       font-weight: 600;
+      font-size: 0.8rem;
+      border-radius: 2.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: 0.2s;
+      width: 100%;
     }
-    .modal button:hover {
-      background: var(--accent);
-      color: #000;
+    .play-button:active {
+      background: #0e5545;
+      transform: scale(0.97);
+    }
+    .playing-indicator {
+      background: #0f5a48;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
     }
 
-    /* Toast */
-    .toast-container {
+    .player-bar {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 1000;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid #e0edf2;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+      padding: 0.6rem 1rem;
+      z-index: 100;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 0.6rem;
     }
-    .toast {
-      padding: 12px 20px;
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      font-weight: 600;
-      animation: slideIn 0.3s, fadeOut 0.3s 2.7s;
-      box-shadow: var(--shadow-elevated);
-      backdrop-filter: blur(10px);
-      max-width: 280px;
-    }
-    .toast.success { background: rgba(29,185,84,0.95); color: #000; }
-    .toast.error { background: rgba(226,33,52,0.95); color: #fff; }
-    .toast.info { background: rgba(40,40,40,0.95); color: var(--text-primary); }
-    @keyframes slideIn {
-      from { transform: translateX(120%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes fadeOut {
-      to { opacity: 0; transform: translateX(120%); }
-    }
-
-    /* Help modal */
-    .help-modal {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 30px;
-      z-index: 300;
-      max-width: 400px;
-      width: 90%;
-      box-shadow: var(--shadow-elevated);
-    }
-    .help-modal.active {
-      display: block;
-    }
-    .help-modal h3 {
-      margin-bottom: 20px;
-      color: var(--accent);
-    }
-    .help-modal kbd {
-      background: var(--bg-tertiary);
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-family: monospace;
-      border: 1px solid var(--border-color);
-    }
-    .help-modal li {
+    .now-playing {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
-      color: var(--text-secondary);
+      font-size: 0.7rem;
+      gap: 0.5rem;
+      padding: 0 0.2rem;
     }
-    .close-help {
-      background: var(--accent);
-      border: none;
-      color: #000;
-      padding: 8px 16px;
-      border-radius: var(--radius-md);
+    .now-playing strong {
       font-weight: 600;
-      margin-top: 20px;
+      color: #1a2c3e;
+      white-space: nowrap;
+    }
+    .now-playing span {
+      color: #4e6b84;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: right;
+    }
+    .seek-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0rem;
+    }
+    .seek-btn {
+      background: #eff3f8;
+      border: none;
+      padding: 0.4rem 0.9rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #1e6f5c;
       cursor: pointer;
     }
-
-    /* Focus & accessibility */
-    button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+    .seek-btn:active {
+      background: #e2e9f0;
+      transform: scale(0.96);
     }
-    @media (prefers-reduced-motion: reduce) {
-      * { animation-duration: 0.01ms !important; }
+    .seek-divider {
+      color: #b9cedb;
+      font-size: 0.7rem;
+      margin: 0 0.2rem;
     }
-    @media (min-width: 700px) {
-      .player-header { padding: 16px 28px; }
-      .title-row .logo-icon { width: 36px; height: 36px; }
-      .player-title { font-size: 18px; }
+    .audio-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    audio {
+      flex: 1;
+      height: 36px;
+      border-radius: 30px;
+    }
+    .clear-player {
+      background: none;
+      border: 1px solid #cbdde6;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #5e7e9c;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .clear-player:active {
+      background: #eef2f6;
+      transform: scale(0.96);
+    }
+    .status-message, .no-results {
+      text-align: center;
+      padding: 2rem;
+      background: #ffffffcc;
+      border-radius: 1.5rem;
+      color: #2c6e5c;
+      font-size: 0.8rem;
+    }
+    footer {
+      font-size: 0.6rem;
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #8aaac5;
+    }
+    @media (max-width: 480px) {
+      .seek-btn { padding: 0.35rem 0.7rem; font-size: 0.65rem; }
+      .audio-row { flex-wrap: wrap; }
+      audio { min-width: 100%; }
+      .clear-player { align-self: flex-end; }
     }
   </style>
 </head>
 <body>
-  <header class="player-header">
-    <div class="player-content">
-      <div class="title-row">
-        <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div>
-        <div class="player-title-container"><div class="player-title" id="playerTitle">Select an episode</div></div>
-      </div>
-      <div class="player-date" id="playerDate">&nbsp;</div>
-      <audio id="audioPlayer" preload="metadata"></audio>
 
-      <div class="controls-grid">
-        <div class="main-controls-row">
-          <div class="seek-group">
-            <button class="seek-btn" id="btnSeekBack1" aria-label="Back 1m"><svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6z"/></svg><span>1m</span></button>
-            <button class="seek-btn" id="btnSeekBack2" aria-label="Back 2m"><svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6z"/></svg><span>2m</span></button>
-            <button class="seek-btn" id="btnSeekBack3" aria-label="Back 3m"><svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6z"/></svg><span>3m</span></button>
-          </div>
-          <div class="play-controls">
-            <button class="control-btn" id="btnPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
-            <button class="control-btn primary" id="btnPlayPause" aria-label="Play">
-              <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
-              <svg viewBox="0 0 24 24" id="pauseIcon" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            </button>
-            <button class="control-btn" id="btnNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
-          </div>
-          <div class="seek-group">
-            <button class="seek-btn" id="btnSeekFwd1" aria-label="Forward 1m"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12z"/></svg><span>1m</span></button>
-            <button class="seek-btn" id="btnSeekFwd2" aria-label="Forward 2m"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12z"/></svg><span>2m</span></button>
-            <button class="seek-btn" id="btnSeekFwd3" aria-label="Forward 3m"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12z"/></svg><span>3m</span></button>
-          </div>
-        </div>
-
-        <div class="progress-row">
-          <span class="time-display" id="currentTime">0:00</span>
-          <div class="progress-bar-wrapper" id="progressBarWrapper"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
-          <span class="time-display" id="totalTime">0:00</span>
-        </div>
-
-        <div class="extra-tools">
-          <div class="volume-container">
-            <button class="volume-btn" id="btnMute" aria-label="Mute">
-              <svg viewBox="0 0 24 24" id="volumeIcon"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
-              <svg viewBox="0 0 24 24" id="muteIcon" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3z"/></svg>
-            </button>
-            <div class="volume-slider" id="volumeSlider"><div class="volume-fill" id="volumeFill"></div></div>
-          </div>
-          <select class="speed-select" id="speedSelect">
-            <option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1.0" selected>1x</option>
-            <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2.0">2x</option>
-          </select>
-          <button class="repeat-btn" id="btnRepeat" aria-label="Repeat">↺</button>
-          <button class="shuffle-btn" id="btnShuffle" aria-label="Shuffle">⤨</button>
-          <button class="sleep-btn" id="btnSleep" aria-label="Sleep timer">⏲</button>
-          <button class="help-btn" id="btnHelp" aria-label="Shortcuts">?</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <div class="search-container"><input type="text" class="search-input" id="searchInput" placeholder="Search episodes..." aria-label="Search"></div>
-  <div class="tabs-container"><div class="tabs" id="tabContainer" role="tablist"></div></div>
-  <main class="episodes-container">
-    <div class="episodes-header"><h2 class="episodes-title" id="episodesTitle">All Episodes</h2><span class="episodes-count" id="episodesCount">0 episodes</span></div>
-    <div class="episode-list" id="episodeList"></div>
-  </main>
-
-  <div class="toast-container" id="toastContainer"></div>
-  <div class="help-modal" id="helpModal" role="dialog" aria-modal="true">
-    <h3>Keyboard Shortcuts</h3>
-    <ul style="list-style:none; padding:0;">
-      <li><kbd>Space</kbd> <span>Play/Pause</span></li><li><kbd>←</kbd> / <kbd>→</kbd> <span>Seek -10s / +10s</span></li>
-      <li><kbd>Shift + ←/→</kbd> <span>Seek -60s / +60s</span></li><li><kbd>N</kbd> <span>Next episode</span></li>
-      <li><kbd>P</kbd> <span>Previous episode</span></li><li><kbd>M</kbd> <span>Mute</span></li><li><kbd>?</kbd> <span>Help</span></li>
-    </ul>
-    <button class="close-help" id="closeHelp">Close</button>
+<div class="sticky-header">
+  <div class="header">
+    <h1>🎧 Podcast Player</h1>
   </div>
-  <div class="modal" id="sleepModal"><h3>Sleep Timer</h3><div id="sleepOptions"><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="45">45 min</button><button data-minutes="60">60 min</button><button id="cancelSleep">Cancel</button></div></div>
+  <div class="category-bar" id="categoryBar"></div>
+</div>
 
-  <script>
-    (function(){
-      // --- STATE ---
-      const state = {
-        episodes: [],
-        categories: {},
-        currentCategory: 'Second date update',
-        currentEpisodeId: null,
-        isPlaying: false,
-        searchQuery: '',
-        volume: 0.7,
-        isMuted: false,
-        playbackSpeed: 1.0,
-        repeatMode: 'none',
-        shuffle: false,
-        episodeProgress: {},
-        failedEpisodes: new Set(),
-        playQueue: [],          // shuffled or filtered list
-        queueIndex: -1,
-        autoPlayNextTimeout: null,
-        loadingEpisode: false
-      };
+<div class="app-container">
+  <div id="episodesContainer" class="episode-grid">
+    <div class="status-message">📡 Loading episodes.json ...</div>
+  </div>
+  <footer>Tap to Play Episodes</footer>
+</div>
 
-      const TAB_CATEGORIES = ['Second date update', 'Second date update classics', 'Second date update update', 'others'];
-      const CATEGORY_RULES = [
-        { pattern: /Second Date Update Classics/i, category: 'Second date update classics' },
-        { pattern: /Second Date Update Update/i, category: 'Second date update update' },
-        { pattern: /Second Date Update/i, category: 'Second date update' }
-      ];
+<div class="player-bar" id="playerBar">
+  <div class="now-playing">
+    <strong>🎵 Now:</strong>
+    <span id="currentTrackTitle">—</span>
+  </div>
+  <div class="seek-group">
+    <button class="seek-btn" data-seek="-180">-3 min</button>
+    <button class="seek-btn" data-seek="-120">-2 min</button>
+    <button class="seek-btn" data-seek="-60">-1 min</button>
+    <span class="seek-divider">|</span>
+    <button class="seek-btn" data-seek="60">+1 min</button>
+    <button class="seek-btn" data-seek="120">+2 min</button>
+    <button class="seek-btn" data-seek="180">+3 min</button>
+  </div>
+  <div class="audio-row">
+    <audio id="audioPlayer" controls preload="metadata">
+      <source src="" type="audio/mpeg">
+    </audio>
+    <button class="clear-player" id="stopPlaybackBtn">✕ Stop</button>
+  </div>
+</div>
 
-      // --- DOM Elements ---
-      const elements = {
-        audioPlayer: document.getElementById('audioPlayer'),
-        playerTitle: document.getElementById('playerTitle'),
-        playerDate: document.getElementById('playerDate'),
-        btnPlayPause: document.getElementById('btnPlayPause'),
-        playIcon: document.getElementById('playIcon'),
-        pauseIcon: document.getElementById('pauseIcon'),
-        btnPrev: document.getElementById('btnPrev'),
-        btnNext: document.getElementById('btnNext'),
-        btnSeekBack1: document.getElementById('btnSeekBack1'),
-        btnSeekBack2: document.getElementById('btnSeekBack2'),
-        btnSeekBack3: document.getElementById('btnSeekBack3'),
-        btnSeekFwd1: document.getElementById('btnSeekFwd1'),
-        btnSeekFwd2: document.getElementById('btnSeekFwd2'),
-        btnSeekFwd3: document.getElementById('btnSeekFwd3'),
-        btnMute: document.getElementById('btnMute'),
-        volumeIcon: document.getElementById('volumeIcon'),
-        muteIcon: document.getElementById('muteIcon'),
-        progressFill: document.getElementById('progressFill'),
-        progressBarWrapper: document.getElementById('progressBarWrapper'),
-        currentTime: document.getElementById('currentTime'),
-        totalTime: document.getElementById('totalTime'),
-        volumeSlider: document.getElementById('volumeSlider'),
-        volumeFill: document.getElementById('volumeFill'),
-        speedSelect: document.getElementById('speedSelect'),
-        btnRepeat: document.getElementById('btnRepeat'),
-        btnShuffle: document.getElementById('btnShuffle'),
-        btnSleep: document.getElementById('btnSleep'),
-        btnHelp: document.getElementById('btnHelp'),
-        episodeList: document.getElementById('episodeList'),
-        episodesTitle: document.getElementById('episodesTitle'),
-        episodesCount: document.getElementById('episodesCount'),
-        searchInput: document.getElementById('searchInput'),
-        tabContainer: document.getElementById('tabContainer'),
-        toastContainer: document.getElementById('toastContainer'),
-        helpModal: document.getElementById('helpModal'),
-        closeHelp: document.getElementById('closeHelp'),
-        sleepModal: document.getElementById('sleepModal')
-      };
+<script>
+  const categoryBar = document.getElementById('categoryBar');
+  const container = document.getElementById('episodesContainer');
+  const audioPlayer = document.getElementById('audioPlayer');
+  const currentTrackSpan = document.getElementById('currentTrackTitle');
+  const stopBtn = document.getElementById('stopPlaybackBtn');
+  const seekBtns = document.querySelectorAll('.seek-btn');
 
-      // --- Utilities ---
-      const generateEpisodeId = (title, url) => {
-        let hash = 0; const str = `${title}|${url}`;
-        for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; }
-        return `ep_${Math.abs(hash).toString(36)}`;
-      };
-      const formatTime = (seconds) => {
-        if (isNaN(seconds) || seconds < 0) return '--:--';
-        const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = Math.floor(seconds % 60);
-        return h > 0 ? `${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}` : `${m}:${s.toString().padStart(2,'0')}`;
-      };
-      const formatDate = (dateStr) => { try { const d = new Date(dateStr); return isNaN(d) ? 'Unknown' : d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }); } catch { return 'Unknown'; } };
-      const showToast = (msg, type = 'info') => { const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.textContent = msg; elements.toastContainer.appendChild(toast); setTimeout(() => toast.remove(), 3000); };
-      const debounce = (fn, delay) => { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; };
-      let savePending = false;
-      const throttledSave = () => { if (!savePending) { savePending = true; setTimeout(() => { savePlaybackState(); savePending = false; }, 2000); } };
+  let allEpisodes = [];
+  let currentCategory = "ALL";
+  let saveTimer = null;
 
-      // --- Data loading & categorization ---
-      async function loadPodcastData() {
-        try {
-          const resp = await fetch('podcast.json');
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          const data = await resp.json();
-          if (!Array.isArray(data)) throw new Error('Invalid JSON');
-          state.episodes = data.map(ep => {
-            const id = generateEpisodeId(ep.title, ep.audio_url);
-            const cat = categorizeEpisode(ep.title);
-            const pub = new Date(ep.pub_date);
-            return { id, title: ep.title, audioUrl: ep.audio_url, pubDate: isNaN(pub) ? new Date(0) : pub, description: ep.description || '', category: cat, duration: null };
-          }).sort((a,b) => b.pubDate - a.pubDate);
-          state.categories = {};
-          TAB_CATEGORIES.forEach(c => state.categories[c] = []);
-          state.episodes.forEach(ep => { if (state.categories[ep.category]) state.categories[ep.category].push(ep); else state.categories.others.push(ep); });
-          renderTabs();
-          buildQueue();               // initial queue based on current category
-          renderEpisodes();
-          restorePlaybackState();
-        } catch (err) { console.error(err); elements.episodeList.innerHTML = `<div class="error-state"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg><h3>Failed to load episodes</h3><p>${err.message}</p></div>`; showToast('Could not load podcast data', 'error'); }
+  const STORAGE_PLAYER = 'podcastPlayerState';
+  const STORAGE_CATEGORY = 'podcastSelectedCategory';
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+  function escapeAttr(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  }
+
+  function formatDuration(secStr) {
+    let sec = parseInt(secStr, 10);
+    if (isNaN(sec)) return "—";
+    let mins = Math.floor(sec / 60);
+    let remainSec = sec % 60;
+    return `${mins}:${remainSec.toString().padStart(2, '0')}`;
+  }
+  function formatDate(dateStr) {
+    if (!dateStr) return "";
+    try {
+      let d = new Date(dateStr);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    } catch (e) { return ""; }
+  }
+
+  function getCategoryFromTitle(title) {
+    const lower = title.toLowerCase();
+    if (lower.startsWith("full show")) return "📺 FULL SHOW";
+    if (lower.startsWith("second date update classics")) return "🔁 2nd Date Classics";
+    if (lower.startsWith("second date update update")) return "🔄 2nd Date UPDATE";
+    if (lower.startsWith("second date update")) return "💘 2nd Date Update";
+    if (lower.startsWith("awkward tuesday")) return "😬 Awkward Tuesday";
+    if (lower.startsWith("awkward thursday")) return "😳 Awkward Thursday";
+    if (lower.startsWith("textual healing")) return "💬 Textual Healing";
+    if (lower.startsWith("closure call")) return "🔓 Closure Call";
+    if (lower.startsWith("blind love is?")) return "👁️ Blind Love Is?";
+    if (lower.startsWith("say yes to the ex")) return "💔 Say Yes To The Ex";
+    if (lower.startsWith("phone tap")) return "📞 Phone Tap";
+    if (lower.includes("brooke breaks you up")) return "💔 Brooke Breaks You Up";
+    if (lower.includes("alexis asks you out")) return "💋 Alexis Asks You Out";
+    if (lower.includes("loser lines")) return "📉 Loser Line";
+    return "🎧 Other Segments";
+  }
+
+  function buildCategories(episodes) {
+    let cats = new Set();
+    cats.add("ALL");
+    episodes.forEach(ep => cats.add(getCategoryFromTitle(ep.title)));
+    return Array.from(cats);
+  }
+
+  function savePlayerState() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (audioPlayer.src && audioPlayer.src !== '') {
+        const state = {
+          url: audioPlayer.src,
+          title: currentTrackSpan.innerText !== '—' ? currentTrackSpan.innerText : '',
+          currentTime: audioPlayer.currentTime || 0,
+          isPlaying: !audioPlayer.paused && !audioPlayer.ended && audioPlayer.src !== ''
+        };
+        localStorage.setItem(STORAGE_PLAYER, JSON.stringify(state));
+      } else {
+        localStorage.removeItem(STORAGE_PLAYER);
       }
-      function categorizeEpisode(title) { for (let r of CATEGORY_RULES) if (r.pattern.test(title)) return r.category; return 'others'; }
+    }, 300);
+  }
 
-      // --- Queue management (shuffle & filtering) ---
-      function buildQueue() {
-        const filtered = getFilteredEpisodes();
-        if (state.shuffle) {
-          state.playQueue = [...filtered];
-          for (let i = state.playQueue.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [state.playQueue[i], state.playQueue[j]] = [state.playQueue[j], state.playQueue[i]];
+  function restorePlayerState() {
+    const saved = localStorage.getItem(STORAGE_PLAYER);
+    if (!saved) return false;
+    try {
+      const state = JSON.parse(saved);
+      if (state.url && state.url !== '' && state.title) {
+        audioPlayer.src = state.url;
+        audioPlayer.currentTime = state.currentTime || 0;
+        currentTrackSpan.innerText = state.title;
+        if (state.isPlaying) {
+          audioPlayer.play().catch(err => console.warn("Autoplay prevented", err));
+        }
+        return true;
+      }
+    } catch(e) {}
+    return false;
+  }
+
+  function clearStoredPlayerState() {
+    localStorage.removeItem(STORAGE_PLAYER);
+  }
+
+  function saveSelectedCategory(category) {
+    localStorage.setItem(STORAGE_CATEGORY, category);
+  }
+
+  function getSavedCategory() {
+    return localStorage.getItem(STORAGE_CATEGORY) || "ALL";
+  }
+
+  function renderCategories(categories, activeCat) {
+    categoryBar.innerHTML = '';
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.textContent = cat;
+      btn.classList.add('cat-btn');
+      if (cat === activeCat) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        currentCategory = cat;
+        saveSelectedCategory(currentCategory);
+        renderCategories(categories, currentCategory);
+        renderEpisodes(allEpisodes, currentCategory);
+      });
+      categoryBar.appendChild(btn);
+    });
+  }
+
+  function renderEpisodes(episodes, categoryFilter) {
+    let filtered = categoryFilter === "ALL"
+      ? episodes
+      : episodes.filter(ep => getCategoryFromTitle(ep.title) === categoryFilter);
+
+    container.innerHTML = '';
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="no-results">✨ No episodes in this category</div>';
+      return;
+    }
+
+    filtered.forEach(ep => {
+      const card = document.createElement('div');
+      card.className = 'episode-card';
+      const catLabel = getCategoryFromTitle(ep.title);
+      const durationFmt = formatDuration(ep.duration);
+      const dateFmt = formatDate(ep.pub_date);
+      const isCurrentPlaying = (audioPlayer.src && audioPlayer.src === ep.audio_url);
+      const playingClass = isCurrentPlaying ? 'playing-indicator' : '';
+      card.innerHTML = `
+        <div class="category-badge">${escapeHtml(catLabel)}</div>
+        <div class="episode-title">${escapeHtml(ep.title)}</div>
+        <div class="episode-meta">
+          <span>📅 ${dateFmt || 'recent'}</span>
+          <span>⏱️ ${durationFmt}</span>
+        </div>
+        <button class="play-button ${playingClass}" data-url="${escapeAttr(ep.audio_url)}" data-title="${escapeAttr(ep.title)}">▶ Play episode</button>
+      `;
+      const playBtn = card.querySelector('.play-button');
+      playBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const url = playBtn.getAttribute('data-url');
+        const title = playBtn.getAttribute('data-title');
+        clearStoredPlayerState();
+        audioPlayer.src = url;
+        audioPlayer.load();
+        audioPlayer.play().catch(err => console.warn("Play error", err));
+        currentTrackSpan.innerText = title;
+        document.querySelectorAll('.play-button').forEach(btn => btn.classList.remove('playing-indicator'));
+        playBtn.classList.add('playing-indicator');
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function initSeekButtons() {
+    seekBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!audioPlayer.src || audioPlayer.src === '') return;
+        const delta = parseInt(btn.getAttribute('data-seek'), 10);
+        let newTime = audioPlayer.currentTime + delta;
+        newTime = Math.max(0, Math.min(newTime, audioPlayer.duration || Infinity));
+        audioPlayer.currentTime = newTime;
+        savePlayerState();
+      });
+    });
+  }
+
+  async function loadEpisodes() {
+    container.innerHTML = '<div class="status-message">📡 Fetching episodes.json ...</div>';
+    try {
+      const response = await fetch('episodes.json');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!Array.isArray(data) || data.length === 0) throw new Error('Empty episodes');
+      allEpisodes = data;
+
+      const categories = buildCategories(allEpisodes);
+      const savedCat = getSavedCategory();
+      currentCategory = categories.includes(savedCat) ? savedCat : "ALL";
+      renderCategories(categories, currentCategory);
+      renderEpisodes(allEpisodes, currentCategory);
+
+      const restored = restorePlayerState();
+      if (restored && audioPlayer.src) {
+        const currentUrl = audioPlayer.src;
+        const cards = document.querySelectorAll('.play-button');
+        cards.forEach(btn => {
+          if (btn.getAttribute('data-url') === currentUrl) {
+            btn.classList.add('playing-indicator');
           }
-        } else {
-          state.playQueue = [...filtered];
-        }
-        if (state.currentEpisodeId) state.queueIndex = state.playQueue.findIndex(ep => ep.id === state.currentEpisodeId);
-        else state.queueIndex = -1;
-      }
-
-      function getFilteredEpisodes() {
-        if (state.searchQuery) {
-          const q = state.searchQuery.toLowerCase();
-          return state.episodes.filter(ep => ep.title.toLowerCase().includes(q));
-        }
-        return state.categories[state.currentCategory] || [];
-      }
-
-      function refreshQueueAndRender() {
-        buildQueue();
-        renderEpisodes();
-      }
-
-      // --- Playback control ---
-      function loadEpisode(episodeId, autoPlay = true) {
-        const ep = state.episodes.find(e => e.id === episodeId);
-        if (!ep) return;
-        if (state.autoPlayNextTimeout) { clearTimeout(state.autoPlayNextTimeout); state.autoPlayNextTimeout = null; }
-        state.currentEpisodeId = episodeId;
-        state.queueIndex = state.playQueue.findIndex(e => e.id === episodeId);
-        elements.playerTitle.textContent = ep.title;
-        elements.playerDate.textContent = formatDate(ep.pubDate);
-        elements.playerTitle.classList.toggle('scroll', ep.title.length > 50);
-        if (ep.title.length > 50) elements.playerTitle.textContent = ep.title + '    ' + ep.title;
-        elements.audioPlayer.src = ep.audioUrl;
-        elements.audioPlayer.volume = state.isMuted ? 0 : state.volume;
-        elements.audioPlayer.playbackRate = state.playbackSpeed;
-        const saved = state.episodeProgress[ep.id];
-        if (saved && saved.position) {
-          elements.audioPlayer.addEventListener('loadedmetadata', () => {
-            if (saved.position < elements.audioPlayer.duration) elements.audioPlayer.currentTime = saved.position;
-          }, { once: true });
-        }
-        updateMediaSession(ep);
-        updatePlayPauseButton();
-        renderEpisodes();
-        if (autoPlay) playAudio();
-        throttledSave();
-      }
-
-      function playAudio() {
-        if (state.loadingEpisode) return;
-        state.loadingEpisode = true;
-        const promise = elements.audioPlayer.play();
-        if (promise) {
-          promise.then(() => { state.isPlaying = true; updatePlayPauseButton(); renderEpisodes(); state.loadingEpisode = false; })
-            .catch(err => { console.warn('Play error:', err); handleAudioError(); state.loadingEpisode = false; });
-        } else { state.loadingEpisode = false; }
-      }
-      function pauseAudio() { elements.audioPlayer.pause(); state.isPlaying = false; updatePlayPauseButton(); renderEpisodes(); throttledSave(); }
-      function togglePlayPause() {
-        if (!state.currentEpisodeId) { const first = getFilteredEpisodes()[0]; if (first) loadEpisode(first.id, true); return; }
-        state.isPlaying ? pauseAudio() : playAudio();
-      }
-      function updatePlayPauseButton() { elements.playIcon.style.display = state.isPlaying ? 'none' : 'block'; elements.pauseIcon.style.display = state.isPlaying ? 'block' : 'none'; elements.btnPlayPause.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play'); }
-      function seekAudio(sec) { if (elements.audioPlayer.src) elements.audioPlayer.currentTime = Math.max(0, elements.audioPlayer.currentTime + sec); }
-
-      function playNext() {
-        if (state.repeatMode === 'one') { elements.audioPlayer.currentTime = 0; playAudio(); return; }
-        if (state.playQueue.length === 0) return;
-        let nextIdx = state.queueIndex + 1;
-        if (nextIdx >= state.playQueue.length) {
-          if (state.repeatMode === 'all') nextIdx = 0;
-          else return;
-        }
-        const nextEp = state.playQueue[nextIdx];
-        if (nextEp) loadEpisode(nextEp.id, true);
-      }
-      function playPrev() {
-        if (state.playQueue.length === 0) return;
-        let prevIdx = state.queueIndex - 1;
-        if (prevIdx < 0) return;
-        const prevEp = state.playQueue[prevIdx];
-        if (prevEp) loadEpisode(prevEp.id, true);
-      }
-      function handleAudioError() {
-        const ep = state.episodes.find(e => e.id === state.currentEpisodeId);
-        if (ep) { state.failedEpisodes.add(ep.id); showToast(`Failed to load: ${ep.title.substring(0,30)}...`, 'error'); }
-        const list = getFilteredEpisodes();
-        const idx = list.findIndex(e => e.id === state.currentEpisodeId);
-        if (idx >= 0 && idx+1 < list.length) state.autoPlayNextTimeout = setTimeout(() => loadEpisode(list[idx+1].id, true), 1500);
-        else { state.isPlaying = false; updatePlayPauseButton(); }
-        renderEpisodes();
-      }
-      function handleEnded() {
-        if (state.repeatMode === 'one') { elements.audioPlayer.currentTime = 0; playAudio(); }
-        else playNext();
-      }
-
-      // --- Media Session ---
-      function updateMediaSession(ep) {
-        if ('mediaSession' in navigator) {
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: ep.title,
-            artist: 'Podcast Player',
-            album: ep.category,
-            artwork: [{ src: 'podcast.png', sizes: '96x96', type: 'image/png' }, { src: 'podcast.png', sizes: '128x128', type: 'image/png' }]
-          });
-          navigator.mediaSession.setActionHandler('play', () => playAudio());
-          navigator.mediaSession.setActionHandler('pause', () => pauseAudio());
-          navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
-          navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
-        }
-      }
-
-      // --- Progress & volume ---
-      function updateProgress() {
-        const audio = elements.audioPlayer;
-        if (!audio.duration) return;
-        const percent = (audio.currentTime / audio.duration) * 100;
-        elements.progressFill.style.width = percent + '%';
-        elements.currentTime.textContent = formatTime(audio.currentTime);
-        elements.totalTime.textContent = formatTime(audio.duration);
-        if (state.currentEpisodeId) {
-          state.episodeProgress[state.currentEpisodeId] = { position: audio.currentTime, duration: audio.duration, timestamp: Date.now() };
-          const ep = state.episodes.find(e => e.id === state.currentEpisodeId);
-          if (ep && !ep.duration) { ep.duration = audio.duration; renderEpisodes(); }
-        }
-        throttledSave();
-      }
-      function handleProgressClick(e) { if (!elements.audioPlayer.duration) return; const rect = elements.progressBarWrapper.getBoundingClientRect(); const x = e.clientX - rect.left; const pct = Math.max(0, Math.min(1, x / rect.width)); elements.audioPlayer.currentTime = pct * elements.audioPlayer.duration; }
-      function handleVolumeClick(e) { const rect = elements.volumeSlider.getBoundingClientRect(); const x = e.clientX - rect.left; const vol = Math.max(0, Math.min(1, x / rect.width)); state.volume = vol; state.isMuted = vol === 0; elements.audioPlayer.volume = vol; elements.volumeFill.style.width = (vol * 100) + '%'; updateMuteIcon(); throttledSave(); }
-      function toggleMute() { state.isMuted = !state.isMuted; elements.audioPlayer.volume = state.isMuted ? 0 : state.volume; updateMuteIcon(); throttledSave(); }
-      function updateMuteIcon() { elements.volumeIcon.style.display = state.isMuted ? 'none' : 'block'; elements.muteIcon.style.display = state.isMuted ? 'block' : 'none'; }
-
-      // --- Extra controls: speed, repeat, shuffle, sleep ---
-      function changeSpeed() { const val = parseFloat(elements.speedSelect.value); state.playbackSpeed = val; elements.audioPlayer.playbackRate = val; showToast(`Speed: ${val}x`, 'info'); throttledSave(); }
-      function cycleRepeat() { const modes = ['none', 'all', 'one']; let idx = modes.indexOf(state.repeatMode); idx = (idx + 1) % modes.length; state.repeatMode = modes[idx]; elements.btnRepeat.innerHTML = state.repeatMode === 'none' ? '↺' : (state.repeatMode === 'all' ? '↺ all' : '↺ one'); showToast(`Repeat: ${state.repeatMode}`, 'info'); throttledSave(); }
-      function toggleShuffle() { state.shuffle = !state.shuffle; elements.btnShuffle.classList.toggle('active', state.shuffle); buildQueue(); if (state.currentEpisodeId) state.queueIndex = state.playQueue.findIndex(ep => ep.id === state.currentEpisodeId); renderEpisodes(); showToast(state.shuffle ? 'Shuffle on' : 'Shuffle off', 'info'); throttledSave(); }
-
-      // --- Sleep timer ---
-      let sleepTimer = null;
-      function clearSleepTimer() { if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; } }
-      function setSleepTimer(minutes) { clearSleepTimer(); sleepTimer = setTimeout(() => { if (state.isPlaying) pauseAudio(); showToast(`Sleep timer: stopped after ${minutes} min`, 'info'); clearSleepTimer(); }, minutes * 60 * 1000); showToast(`Sleep timer set for ${minutes} minutes`, 'success'); }
-      elements.btnSleep.addEventListener('click', () => elements.sleepModal.classList.add('active'));
-      document.getElementById('sleepOptions').addEventListener('click', (e) => { if (e.target.dataset.minutes) setSleepTimer(parseInt(e.target.dataset.minutes)); if (e.target.id === 'cancelSleep') clearSleepTimer(); elements.sleepModal.classList.remove('active'); });
-
-      // --- Download episode ---
-      async function downloadEpisode(ep) { try { const response = await fetch(ep.audioUrl); const blob = await response.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${ep.title.replace(/[^a-z0-9]/gi, '_')}.mp3`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('Download started', 'success'); } catch (err) { showToast('Download failed', 'error'); } }
-
-      // --- UI: Tabs & Episodes ---
-      function renderTabs() { elements.tabContainer.innerHTML = ''; TAB_CATEGORIES.forEach(cat => { const tab = document.createElement('button'); tab.className = `tab ${state.currentCategory === cat ? 'active' : ''}`; tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', state.currentCategory === cat); tab.textContent = cat; tab.addEventListener('click', () => { state.currentCategory = cat; state.searchQuery = ''; elements.searchInput.value = ''; renderTabs(); refreshQueueAndRender(); }); elements.tabContainer.appendChild(tab); }); }
-      function renderEpisodes() {
-        const episodes = getFilteredEpisodes();
-        const title = state.searchQuery ? `Search: "${state.searchQuery}"` : state.currentCategory;
-        elements.episodesTitle.textContent = title;
-        elements.episodesCount.textContent = `${episodes.length} episode${episodes.length !== 1 ? 's' : ''}`;
-        if (episodes.length === 0) { elements.episodeList.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg><h3>No episodes</h3><p>Try another tab or search.</p></div>`; return; }
-        elements.episodeList.innerHTML = '';
-        episodes.forEach(ep => {
-          const isPlaying = ep.id === state.currentEpisodeId;
-          const progress = state.episodeProgress[ep.id] || { position: 0, duration: ep.duration };
-          const progressPercent = (progress.duration && progress.duration > 0) ? (progress.position / progress.duration) * 100 : 0;
-          const isFailed = state.failedEpisodes.has(ep.id);
-          const card = document.createElement('article');
-          card.className = `episode-card ${isPlaying ? 'playing' : ''}`; card.setAttribute('role', 'button'); card.tabIndex = 0;
-          card.innerHTML = `
-            <div class="episode-info"><div><h3 class="episode-title">${escapeHtml(ep.title)}</h3><div class="episode-meta"><span>${formatDate(ep.pubDate)}</span><span class="episode-duration"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>${ep.duration ? formatTime(ep.duration) : '--:--'}</span></div></div>${ep.duration ? `<div class="episode-progress"><div class="episode-progress-fill" style="width:${progressPercent}%"></div></div>` : ''}</div>
-            <div class="episode-card-actions"><button class="desc-toggle" data-id="${ep.id}">Show description</button><button class="download-btn" data-id="${ep.id}">📥 Download</button>${isFailed ? '<button class="retry-btn" data-id="'+ep.id+'">Retry</button>' : ''}</div>
-            <div class="episode-description" id="desc-${ep.id}">${ep.description || 'No description.'}</div>
-          `;
-          card.addEventListener('click', (e) => { if (e.target.classList.contains('desc-toggle') || e.target.classList.contains('download-btn') || e.target.classList.contains('retry-btn')) return; loadEpisode(ep.id, true); });
-          elements.episodeList.appendChild(card);
-          const toggle = card.querySelector('.desc-toggle'); if (toggle) toggle.addEventListener('click', (e) => { e.stopPropagation(); const desc = document.getElementById(`desc-${ep.id}`); desc.classList.toggle('expanded'); toggle.textContent = desc.classList.contains('expanded') ? 'Hide description' : 'Show description'; });
-          const download = card.querySelector('.download-btn'); if (download) download.addEventListener('click', (e) => { e.stopPropagation(); downloadEpisode(ep); });
-          const retry = card.querySelector('.retry-btn'); if (retry) retry.addEventListener('click', (e) => { e.stopPropagation(); state.failedEpisodes.delete(ep.id); loadEpisode(ep.id, true); });
         });
       }
-      function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
+    } catch (err) {
+      console.error(err);
+      container.innerHTML = `<div class="status-message">⚠️ Could not load episodes.json<br><small>${err.message}</small><br><br>Make sure the file exists in the same folder.</div>`;
+    }
+  }
+  
+  function attachAudioListeners() {
+    audioPlayer.addEventListener('play', () => savePlayerState());
+    audioPlayer.addEventListener('pause', () => savePlayerState());
+    audioPlayer.addEventListener('ended', () => {
+      clearStoredPlayerState();
+      currentTrackSpan.innerText = '—';
+      document.querySelectorAll('.play-button').forEach(btn => btn.classList.remove('playing-indicator'));
+    });
+    audioPlayer.addEventListener('timeupdate', () => savePlayerState());
+    audioPlayer.addEventListener('seeked', () => savePlayerState());
+  }
 
-      // --- Search ---
-      const debouncedSearch = debounce(() => { refreshQueueAndRender(); }, 300);
-      elements.searchInput.addEventListener('input', (e) => { state.searchQuery = e.target.value.trim(); debouncedSearch(); });
+  stopBtn.addEventListener('click', () => {
+    audioPlayer.pause();
+    audioPlayer.src = '';
+    currentTrackSpan.innerText = '—';
+    clearStoredPlayerState();
+    document.querySelectorAll('.play-button').forEach(btn => btn.classList.remove('playing-indicator'));
+  });
 
-      // --- Keyboard shortcuts ---
-      document.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; switch(e.key) { case ' ': e.preventDefault(); togglePlayPause(); break; case 'ArrowLeft': e.preventDefault(); seekAudio(e.shiftKey ? -60 : -10); break; case 'ArrowRight': e.preventDefault(); seekAudio(e.shiftKey ? 60 : 10); break; case 'n': case 'N': e.preventDefault(); playNext(); break; case 'p': case 'P': e.preventDefault(); playPrev(); break; case 'm': case 'M': e.preventDefault(); toggleMute(); break; case '?': e.preventDefault(); elements.helpModal.classList.add('active'); break; } });
-      elements.btnHelp.addEventListener('click', () => elements.helpModal.classList.add('active'));
-      elements.closeHelp.addEventListener('click', () => elements.helpModal.classList.remove('active'));
-      window.addEventListener('click', (e) => { if (e.target === elements.helpModal) elements.helpModal.classList.remove('active'); if (e.target === elements.sleepModal) elements.sleepModal.classList.remove('active'); });
+  window.addEventListener('beforeunload', () => {
+    if (audioPlayer.src && !audioPlayer.paused) {
+      savePlayerState();
+    } else if (!audioPlayer.src || audioPlayer.paused) {
+      localStorage.removeItem(STORAGE_PLAYER);
+    }
+  });
 
-      // --- Local storage ---
-      const STORAGE_KEY = 'podcastPlayerTabbed';
-      function savePlaybackState() {
-        const toSave = { episodeId: state.currentEpisodeId, position: elements.audioPlayer.currentTime || 0, volume: state.volume, isMuted: state.isMuted, category: state.currentCategory, playbackSpeed: state.playbackSpeed, repeatMode: state.repeatMode, shuffle: state.shuffle, episodeProgress: state.episodeProgress, timestamp: Date.now() };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      }
-      function restorePlaybackState() { try { const saved = localStorage.getItem(STORAGE_KEY); if (!saved) return; const data = JSON.parse(saved); if (Date.now() - data.timestamp > 7*24*60*60*1000) { localStorage.removeItem(STORAGE_KEY); return; } if (data.volume !== undefined) { state.volume = data.volume; elements.audioPlayer.volume = state.isMuted ? 0 : state.volume; elements.volumeFill.style.width = (state.volume * 100) + '%'; } if (data.isMuted !== undefined) { state.isMuted = data.isMuted; updateMuteIcon(); } if (data.category && state.categories[data.category]) state.currentCategory = data.category; if (data.playbackSpeed) { state.playbackSpeed = data.playbackSpeed; elements.speedSelect.value = state.playbackSpeed.toString(); elements.audioPlayer.playbackRate = state.playbackSpeed; } if (data.repeatMode) { state.repeatMode = data.repeatMode; elements.btnRepeat.innerHTML = state.repeatMode === 'none' ? '↺' : (state.repeatMode === 'all' ? '↺ all' : '↺ one'); } if (data.shuffle !== undefined) { state.shuffle = data.shuffle; elements.btnShuffle.classList.toggle('active', state.shuffle); } if (data.episodeProgress) state.episodeProgress = data.episodeProgress; if (data.episodeId) { const ep = state.episodes.find(e => e.id === data.episodeId); if (ep) { loadEpisode(data.episodeId, false); if (data.position) elements.audioPlayer.addEventListener('loadedmetadata', () => { if (data.position < elements.audioPlayer.duration) elements.audioPlayer.currentTime = data.position; }, { once: true }); } } renderTabs(); refreshQueueAndRender(); } catch (e) { console.warn('Restore error', e); } }
+  function init() {
+    attachAudioListeners();
+    initSeekButtons();
+    loadEpisodes();
+  }
 
-      // --- Event listeners & init ---
-      document.addEventListener('DOMContentLoaded', () => {
-        loadPodcastData();
-        elements.btnPlayPause.addEventListener('click', togglePlayPause);
-        elements.btnPrev.addEventListener('click', playPrev);
-        elements.btnNext.addEventListener('click', playNext);
-        elements.btnSeekBack1.addEventListener('click', () => seekAudio(-60));
-        elements.btnSeekBack2.addEventListener('click', () => seekAudio(-120));
-        elements.btnSeekBack3.addEventListener('click', () => seekAudio(-180));
-        elements.btnSeekFwd1.addEventListener('click', () => seekAudio(60));
-        elements.btnSeekFwd2.addEventListener('click', () => seekAudio(120));
-        elements.btnSeekFwd3.addEventListener('click', () => seekAudio(180));
-        elements.progressBarWrapper.addEventListener('click', handleProgressClick);
-        elements.volumeSlider.addEventListener('click', handleVolumeClick);
-        elements.btnMute.addEventListener('click', toggleMute);
-        elements.speedSelect.addEventListener('change', changeSpeed);
-        elements.btnRepeat.addEventListener('click', cycleRepeat);
-        elements.btnShuffle.addEventListener('click', toggleShuffle);
-        elements.audioPlayer.addEventListener('timeupdate', updateProgress);
-        elements.audioPlayer.addEventListener('loadedmetadata', updateProgress);
-        elements.audioPlayer.addEventListener('ended', handleEnded);
-        elements.audioPlayer.addEventListener('error', handleAudioError);
-        // touch drags
-        let dragActive = false;
-        elements.progressBarWrapper.addEventListener('touchstart', (e) => { dragActive = true; handleProgressClick(e.touches[0]); });
-        elements.progressBarWrapper.addEventListener('touchmove', (e) => { if (!dragActive) return; e.preventDefault(); handleProgressClick(e.touches[0]); });
-        elements.progressBarWrapper.addEventListener('touchend', () => dragActive = false);
-        elements.volumeSlider.addEventListener('touchstart', (e) => { dragActive = true; handleVolumeClick(e.touches[0]); });
-        elements.volumeSlider.addEventListener('touchmove', (e) => { if (!dragActive) return; e.preventDefault(); handleVolumeClick(e.touches[0]); });
-        elements.volumeSlider.addEventListener('touchend', () => dragActive = false);
-        setInterval(() => { if (state.isPlaying) throttledSave(); }, 10000);
-        window.addEventListener('beforeunload', savePlaybackState);
-      });
-    })();
-  </script>
+  init();
+</script>
 </body>
 </html>

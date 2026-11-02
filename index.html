@@ -683,7 +683,10 @@
   }
 
   function setLoadingState(loading) {
-    const playButton = document.querySelector('.play-button[data-url="' + escapeAttr(audioPlayer.src) + '"]');
+    let playButton = null;
+    document.querySelectorAll('.play-button').forEach(btn => {
+      if (btn.getAttribute('data-url') === audioPlayer.src) playButton = btn;
+    });
     if (playButton) {
       if (loading) {
         playButton.classList.add('loading');
@@ -852,7 +855,7 @@
           <span>📅 ${dateFmt || 'recent'}</span>
           <span>⏱️ ${durationFmt}</span>
         </div>
-        <button class="play-button" data-url="${escapeAttr(ep.audio_url_abs)}" data-title="${escapeAttr(ep.title)}" aria-label="Play episode: ${escapeHtml(ep.title)}">
+        <button class="play-button" data-url="${escapeAttr(ep.audio_url_abs)}" data-title="${escapeAttr(ep.title)}" aria-label="Play episode: ${escapeAttr(ep.title)}">
           <span class="material-icons">play_circle</span> Play episode
         </button>
       `;
@@ -922,6 +925,8 @@
         }
         audioPlayer.src = state.url;
         currentTrackSpan.innerText = state.title;
+        const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
+        if (!isNaN(savedSpeed)) audioPlayer.playbackRate = savedSpeed;
         audioPlayer.addEventListener('loadedmetadata', () => {
           audioPlayer.currentTime = state.currentTime || 0;
           if (state.isPlaying) {
@@ -957,13 +962,15 @@
       saveVolume(val);
       updateMuteIcon();
     });
+    let previousVolume = 1;
     muteBtn.addEventListener('click', () => {
       if (audioPlayer.volume > 0) {
+        previousVolume = audioPlayer.volume;
         audioPlayer.volume = 0;
         volumeSlider.value = 0;
       } else {
-        audioPlayer.volume = 1;
-        volumeSlider.value = 1;
+        audioPlayer.volume = previousVolume > 0 ? previousVolume : 1;
+        volumeSlider.value = audioPlayer.volume;
       }
       saveVolume(audioPlayer.volume);
       updateMuteIcon();
@@ -973,8 +980,11 @@
     muteBtn.querySelector('.material-icons').textContent = audioPlayer.volume === 0 ? 'volume_off' : 'volume_up';
   }
   function initSpeed() {
+    const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
+    if (!isNaN(savedSpeed)) { audioPlayer.playbackRate = savedSpeed; speedSelect.value = savedSpeed; }
     speedSelect.addEventListener('change', () => {
       audioPlayer.playbackRate = parseFloat(speedSelect.value);
+      localStorage.setItem('podcastSpeed', speedSelect.value);
     });
     audioPlayer.addEventListener('ratechange', () => {
       speedSelect.value = audioPlayer.playbackRate;
@@ -1074,13 +1084,7 @@
     });
     audioPlayer.addEventListener('ended', () => {
       if (currentFilteredEpisodes.length > 0) {
-        if (currentPlayingIndex !== -1 && currentPlayingIndex + 1 < currentFilteredEpisodes.length) {
-          playNext();
-        } else if (currentPlayingIndex === -1) {
-          if (currentFilteredEpisodes.length) playNext();
-        } else {
-          playNext();
-        }
+        playNext();
       } else {
         clearStoredPlayerState();
         currentTrackSpan.innerText = '—';

@@ -26,6 +26,14 @@
       --radius-md: 12px;
       --radius-lg: 16px;
       --radius-pill: 999px;
+
+      /* Icon size scale */
+      --icon-xs: 0.75rem;      /* 12px - micro badges */
+      --icon-sm: 1rem;         /* 16px - small buttons */
+      --icon-md: 1.25rem;      /* 20px - standard controls */
+      --icon-lg: 1.5rem;       /* 24px - primary actions */
+      --icon-xl: 1.75rem;      /* 28px - hero play button */
+      --icon-2xl: 2rem;        /* 32px - large hero */
       
       /* NEW: Responsive system */
       --container-max: 1100px;
@@ -110,8 +118,28 @@
       100% { transform: translate(0,0) scale(1); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .blob { animation: none; }
+    .blob { animation: none; }
+    .player-bar,
+    .ctrl-btn,
+    .seek-btn,
+    .player-toggle,
+    .progress-fill,
+    .progress-fill::after,
+    .volume-fill,
+    .volume-control input::-webkit-slider-thumb,
+    .volume-control input::-moz-range-thumb,
+    .play-button,
+    .ctrl-btn-play,
+    .player-toggle,
+    .seek-btn,
+    .ctrl-btn,
+    .speed-select,
+    .extra-controls,
+    .extra-controls * {
+      transition: none !important;
+      animation: none !important;
     }
+  }
 
     /* ===== MOBILE RESPONSIVE ===== */
     @media (max-width: 639px) {
@@ -152,6 +180,14 @@
         height: 8px;
         right: -3px;
       }
+
+    .progress-bar-container.no-audio .progress-fill {
+      width: 0%;
+      opacity: 0.4;
+    }
+    .progress-bar-container.no-audio .progress-fill::after {
+      opacity: 0 !important;
+    }
       .player-toggle {
         display: flex !important;
         width: 32px;
@@ -176,7 +212,7 @@
     @media (max-width: 480px) {
       
       .ctrl-btn.play { width: 52px; height: 52px; }
-      .ctrl-btn .material-icons { font-size: 1.2rem; }
+      .ctrl-btn .material-icons { font-size: var(--icon-md); }
       .control-row { gap: 0.5rem; }
       .seek-btn {
         flex: 0 1 auto;
@@ -1388,7 +1424,12 @@
   .ctrl-btn-play { width: 48px; height: 48px; }
 }
 
-/* Touch Device Hover Fix */
+
+
+    .player-bar *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }/* Touch Device Hover Fix */
 @media (hover: none) and (pointer: coarse) {
   .ctrl-btn:hover,
   .seek-btn:hover,
@@ -1493,7 +1534,7 @@
       min-height: var(--touch-target);
       min-width: var(--touch-target);
     }
-    .ctrl-btn .material-icons { font-size: 1.5rem; }
+    .ctrl-btn .material-icons { font-size: var(--icon-lg); }
     .ctrl-btn:hover { background: var(--surface); border-color: var(--border-strong); }
     .ctrl-btn:active { transform: scale(0.93); }
     .ctrl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -1506,7 +1547,7 @@
       box-shadow: 0 4px 16px -4px var(--accent-glow);
     }
     .ctrl-btn.play:hover { background: #3ee0ad; }
-    .ctrl-btn .material-icons { font-size: 1.5rem; }
+    .ctrl-btn .material-icons { font-size: var(--icon-lg); }
     .ctrl-btn:hover { background: var(--surface); border-color: var(--border-strong); }
     .ctrl-btn:active { transform: scale(0.93); }
     .ctrl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -1787,7 +1828,7 @@
     
       
       .ctrl-btn.play { width: 52px; height: 52px; }
-      .ctrl-btn .material-icons { font-size: 1.2rem; }
+      .ctrl-btn .material-icons { font-size: var(--icon-md); }
     }
 
 /* Landscape mobile optimization */
@@ -1888,7 +1929,7 @@
       </div>
       <div class="progress-time">
         <span id="currentTimeDisplay" class="time-current">0:00</span>
-        <span id="durationDisplay" class="time-total">—</span>
+        <span id="durationDisplay" class="time-total">--:--</span>
       </div>
     </div>
 
@@ -1922,8 +1963,8 @@
       <!-- Time display -->
       <div class="time-info">
         <span id="currentTimeDisplay" class="time-current">0:00</span>
-        <span id="remainingTimeDisplay" class="time-remaining">-0:00</span>
-        <span id="durationDisplay" class="time-total">—</span>
+        <span id="remainingTimeDisplay" class="time-remaining">--:--</span>
+        <span id="durationDisplay" class="time-total">--:--</span>
       </div>
 
       <!-- Volume & Speed -->
@@ -1933,7 +1974,7 @@
             <span class="material-icons" id="volumeIcon">volume_up</span>
           </button>
           <div class="volume-slider-wrap">
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume" aria-orientation="horizontal">
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume" aria-orientation="horizontal" aria-orientation="horizontal">
             <div class="volume-fill" id="volumeFill"></div>
           </div>
         </div>
@@ -2132,11 +2173,14 @@
 
   function updateTimeAndProgress() {
     if (!audioPlayer.duration || isNaN(audioPlayer.duration)) {
-      durationDisplay.textContent = "—";
-      remainingTimeDisplay.textContent = "-0:00";
+      durationDisplay.textContent = "--:--";
+      remainingTimeDisplay.textContent = "--:--";
       progressFill.style.width = "0%";
+      progressBarContainer.setAttribute('aria-valuenow', 0);
+      progressBarContainer.classList.add('no-audio');
       return;
     }
+    progressBarContainer.classList.remove('no-audio');
     const current = audioPlayer.currentTime;
     const duration = audioPlayer.duration;
     currentTimeDisplay.textContent = formatDurationSec(current);
@@ -2198,22 +2242,32 @@
     currentPlayingIndex = index;
   }
 
-  function playEpisode(url, title) {
+  function playEpisode(url, title, artworkUrl = '') {
     if (audioPlayer.src === url && !audioPlayer.paused) return;
     clearStoredPlayerState();
     audioPlayer.src = url;
     audioPlayer.load();
+    setLoadingState(true);
     audioPlayer.play().catch(err => {
       console.warn("Play error", err);
       setPlayerMessage("⚠️ Cannot play – check network or file", true);
+      setLoadingState(false);
     });
     currentTrackSpan.innerText = title;
+    // Update track artwork
+    const trackArtwork = document.querySelector('.track-artwork');
+    if (trackArtwork && artworkUrl) {
+      trackArtwork.style.backgroundImage = `url(${artworkUrl})`;
+      trackArtwork.style.backgroundSize = 'cover';
+      trackArtwork.style.backgroundPosition = 'center';
+    } else if (trackArtwork) {
+      trackArtwork.style.backgroundImage = '';
+    }
     setPlayerMessage("▶️ Loading episode...", false);
     updateCurrentPlayingIndex();
     highlightPlayingCard();
     savePlayerStateNow();
     updatePlayPauseIcon();
-    setLoadingState(true);
     audioPlayer.addEventListener('canplaythrough', () => setLoadingState(false), { once: true });
     audioPlayer.addEventListener('error', () => setLoadingState(false), { once: true });
   }
@@ -2360,7 +2414,7 @@
           <span>📅 ${dateFmt || 'recent'}</span>
           <span>⏱️ ${durationFmt}</span>
         </div>
-        <button class="play-button" data-url="${escapeAttr(ep.audio_url_abs)}" data-title="${escapeAttr(ep.title)}" aria-label="Play episode: ${escapeAttr(ep.title)}">
+        <button class="play-button" data-url="${escapeAttr(ep.audio_url_abs)}" data-title="${escapeAttr(ep.title)}" data-artwork="${escapeAttr(ep.artwork_url || '')}" aria-label="Play episode: ${escapeAttr(ep.title)}">
           <span class="material-icons">play_circle</span> Play episode
         </button>
       `;
@@ -2369,19 +2423,20 @@
     highlightPlayingCard();
   }
 
-  container.addEventListener('click', (e) => {
+    container.addEventListener('click', (e) => {
     const playBtn = e.target.closest('.play-button');
     if (!playBtn) return;
     const url = playBtn.getAttribute('data-url');
     const title = playBtn.getAttribute('data-title');
+    const artwork = playBtn.getAttribute('data-artwork') || '';
     if (audioPlayer.src === url && !audioPlayer.paused) {
       audioPlayer.pause();
       updatePlayPauseIcon();
       savePlayerStateNow();
       return;
     }
-    playEpisode(url, title);
-  });
+    playEpisode(url, title, artwork);
+  }););
 
   const SEEK_BUTTONS = [
     { offset: -180, label: '−3m', priority: 4, icon: 'replay' },
@@ -2427,6 +2482,35 @@ window.addEventListener('resize', () => {
       const rect = progressBarContainer.getBoundingClientRect();
       const percent = (e.clientX - rect.left) / rect.width;
       audioPlayer.currentTime = percent * audioPlayer.duration;
+      updateTimeAndProgress();
+      savePlayerStateNow();
+    });
+    
+    // Keyboard support for progress bar
+    progressBarContainer.addEventListener('keydown', (e) => {
+      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+      let percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+      switch (e.key) {
+        case 'ArrowLeft':
+          e.preventDefault();
+          percent = Math.max(0, percent - 5);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          percent = Math.min(100, percent + 5);
+          break;
+        case 'Home':
+          e.preventDefault();
+          percent = 0;
+          break;
+        case 'End':
+          e.preventDefault();
+          percent = 100;
+          break;
+        default:
+          return;
+      }
+      audioPlayer.currentTime = (percent / 100) * audioPlayer.duration;
       updateTimeAndProgress();
       savePlayerStateNow();
     });
@@ -2476,12 +2560,46 @@ window.addEventListener('resize', () => {
     const savedVol = getSavedVolume();
     audioPlayer.volume = savedVol;
     volumeSlider.value = savedVol;
+    updateVolumeFill();
+    
     volumeSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
       audioPlayer.volume = val;
       saveVolume(val);
+      updateVolumeFill();
       updateMuteIcon();
     });
+    
+    // Keyboard support for volume slider
+    volumeSlider.addEventListener('keydown', (e) => {
+      let val = parseFloat(volumeSlider.value);
+      switch (e.key) {
+        case 'ArrowUp':
+          e.preventDefault();
+          val = Math.min(1, val + 0.1);
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          val = Math.max(0, val - 0.1);
+          break;
+        case 'Home':
+          e.preventDefault();
+          val = 1;
+          break;
+        case 'End':
+          e.preventDefault();
+          val = 0;
+          break;
+        default:
+          return;
+      }
+      audioPlayer.volume = val;
+      volumeSlider.value = val;
+      saveVolume(val);
+      updateVolumeFill();
+      updateMuteIcon();
+    });
+    
     let previousVolume = 1;
     muteBtn.addEventListener('click', () => {
       if (audioPlayer.volume > 0) {
@@ -2493,9 +2611,15 @@ window.addEventListener('resize', () => {
         volumeSlider.value = audioPlayer.volume;
       }
       saveVolume(audioPlayer.volume);
+      updateVolumeFill();
       updateMuteIcon();
     });
   }
+  function updateVolumeFill() {
+    const percent = (volumeSlider.value * 100);
+    volumeFill.style.width = `${percent}%`;
+  }
+
   function updateMuteIcon() {
     muteBtn.querySelector('.material-icons').textContent = audioPlayer.volume === 0 ? 'volume_off' : 'volume_up';
   }
@@ -2639,7 +2763,7 @@ window.addEventListener('resize', () => {
 
   const PLAYER_EXPANDED_KEY = 'playerBarExpanded';
 
-  function initPlayerToggle() {
+    function initPlayerToggle() {
     const saved = localStorage.getItem(PLAYER_EXPANDED_KEY);
     const isDesktop = window.matchMedia('(min-width: 768px)').matches;
     const expanded = isDesktop || saved === 'true';
@@ -2653,12 +2777,40 @@ window.addEventListener('resize', () => {
     window.matchMedia('(min-width: 768px)').addEventListener('change', e => {
       if (e.matches) setPlayerExpanded(true);
     });
+    
+    // Focus trap for expanded panel
+    playerExpanded?.addEventListener('keydown', (e) => {
+      if (!playerBar.classList.contains('collapsed') && e.key === 'Tab') {
+        const focusable = playerExpanded.querySelectorAll('button, select, input, [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
   }
 
   function setPlayerExpanded(expanded) {
     playerBar.classList.toggle('collapsed', !expanded);
     playerToggle?.setAttribute('aria-expanded', expanded);
     localStorage.setItem(PLAYER_EXPANDED_KEY, expanded);
+    
+    // Focus management
+    if (expanded) {
+      // Focus first focusable element in expanded panel
+      setTimeout(() => {
+        const firstFocusable = playerExpanded.querySelector('button, select, input, [tabindex]:not([tabindex="-1"])');
+        if (firstFocusable) firstFocusable.focus();
+      }, 0);
+    } else {
+      // Return focus to toggle button
+      playerToggle?.focus();
+    }
   }
 
   function init() {

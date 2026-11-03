@@ -574,17 +574,17 @@
     .speed-select:focus { outline: none; border-color: var(--accent); }
 
     .seek-group {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      display: flex;
+      flex-wrap: wrap;
       gap: 0.35rem;
       justify-content: center;
     }
     .seek-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 0.3rem 0.4rem;
+      padding: 0.5rem 0.75rem;
       border-radius: var(--radius-pill);
-      font-size: 0.6rem;
+      font-size: 0.65rem;
       font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
@@ -594,6 +594,9 @@
       gap: 0.2rem;
       transition: all 0.15s;
       font-family: inherit;
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
     }
     .seek-btn .material-icons { font-size: 0.75rem; }
     .seek-btn:hover { color: var(--text); border-color: var(--border-strong); }
@@ -675,7 +678,6 @@
     /* ---------- Responsive ---------- */
     @media (max-width: 640px) {
       body { padding-bottom: max(18rem, var(--safe-bottom) + 18rem); }
-      .seek-group { grid-template-columns: repeat(3, 1fr); }
       .extra-controls { flex-wrap: wrap; justify-content: center; }
       .volume-control input { width: 56px; }
       .brand p { display: none; }
@@ -1249,30 +1251,45 @@
     playEpisode(url, title);
   });
 
-  const seekOffsets = [-180, -120, -60, 60, 120, 180];
-  function createSeekButtons() {
+  const SEEK_BUTTONS = [
+    { offset: -180, label: '−3m', priority: 4, icon: 'replay' },
+    { offset: -120, label: '−2m', priority: 3, icon: 'replay' },
+    { offset: -60,  label: '−60s', priority: 2, icon: 'replay' },
+    { offset: -30,  label: '−30s', priority: 1, icon: 'replay' },
+    { offset: 30,   label: '+30s', priority: 1, icon: 'forward' },
+    { offset: 60,   label: '+1m',  priority: 2, icon: 'forward' },
+    { offset: 120,  label: '+2m',  priority: 3, icon: 'forward' },
+    { offset: 180,  label: '+3m',  priority: 4, icon: 'forward' },
+  ];
+
+function createSeekButtons() {
     seekGroup.innerHTML = '';
-    seekOffsets.forEach(offset => {
-      const btn = document.createElement('button');
-      btn.className = 'seek-btn';
-      btn.setAttribute('data-seek', offset);
-      const abs = Math.abs(offset);
-      const minutes = Math.floor(abs / 60);
-      const label = `${offset < 0 ? '-' : '+'}${minutes} min`;
-      btn.innerHTML = `<span class="material-icons">${offset < 0 ? 'replay' : 'forward'}</span> ${label}`;
-      btn.addEventListener('click', () => {
+    const width = window.innerWidth;
+    const maxPriority = width >= 768 ? 4 : width >= 640 ? 3 : width >= 480 ? 2 : 1;
+    
+    SEEK_BUTTONS.filter(b => b.priority <= maxPriority).forEach(btn => {
+      const el = document.createElement('button');
+      el.className = 'seek-btn';
+      el.dataset.seek = btn.offset;
+      el.innerHTML = `<span class="material-icons">${btn.icon}</span> ${btn.label}`;
+      el.addEventListener('click', () => {
         if (!audioPlayer.src || audioPlayer.src === '') return;
-        let newTime = audioPlayer.currentTime + offset;
+        let newTime = audioPlayer.currentTime + btn.offset;
         newTime = Math.max(0, Math.min(newTime, audioPlayer.duration || Infinity));
         audioPlayer.currentTime = newTime;
         updateTimeAndProgress();
         savePlayerStateNow();
       });
-      seekGroup.appendChild(btn);
+      seekGroup.appendChild(el);
     });
   }
 
-  function initProgressBar() {
+// Rebuild seek buttons on resize (debounced)
+let seekResizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(seekResizeTimer);
+  seekResizeTimer = setTimeout(createSeekButtons, 150);
+});function initProgressBar() {
     progressBarContainer.addEventListener('click', (e) => {
       if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
       const rect = progressBarContainer.getBoundingClientRect();

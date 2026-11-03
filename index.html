@@ -70,6 +70,16 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
+    @media (max-width: 639px) {
+      body {
+        padding-bottom: max(12rem, var(--safe-bottom) + 12rem);
+      }
+    }
+    @media (max-width: 639px) {
+      body {
+        padding-bottom: max(12rem, var(--safe-bottom) + 12rem);
+      }
+    }
 
     /* ---------- Ambient background ---------- */
     .ambient {
@@ -257,7 +267,20 @@
 @media (max-width: 480px) {
   .ctrl-btn { width: 44px; height: 44px; }
   .ctrl-btn.play { width: 52px; height: 52px; }
-  .seek-btn { padding: 0.5rem 0.75rem; font-size: 0.65rem; }
+  .seek-btn {
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+    @media (max-width: 480px) {
+      .seek-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.55rem;
+      }
+    }
 }
     .cat-btn:active { transform: scale(0.97); }
     .cat-btn.active {
@@ -390,7 +413,20 @@
 @media (max-width: 480px) {
   .ctrl-btn { width: 44px; height: 44px; }
   .ctrl-btn.play { width: 52px; height: 52px; }
-  .seek-btn { padding: 0.5rem 0.75rem; font-size: 0.65rem; }
+  .seek-btn {
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+    @media (max-width: 480px) {
+      .seek-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.55rem;
+      }
+    }
 }
     .play-button.loading .material-icons { animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -443,18 +479,59 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(19,22,28,0.72);
+      background: rgba(19,22,28,0.85);
       backdrop-filter: blur(20px) saturate(1.3);
       -webkit-backdrop-filter: blur(20px) saturate(1.3);
       border-top: 1px solid var(--border);
       box-shadow: 0 -8px 32px -12px rgba(0,0,0,0.6);
-      padding: 0.7rem calc(1rem + var(--safe-left)) 0.7rem calc(1rem + var(--safe-right));
-      padding-bottom: calc(0.7rem + var(--safe-bottom));
+      padding: 0.5rem calc(0.75rem + var(--safe-left)) 0.5rem calc(0.75rem + var(--safe-right));
+      padding-bottom: calc(0.5rem + var(--safe-bottom));
       z-index: var(--z-player);
       display: grid;
       grid-template-rows: auto 1fr;
-      gap: 0.5rem;
+      gap: 0.4rem;
       transition: grid-template-rows 0.25s ease;
+    }
+    /* Mobile: compact player bar */
+    @media (max-width: 639px) {
+      .player-bar {
+        padding: 0.4rem calc(0.5rem + var(--safe-left)) 0.4rem calc(0.5rem + var(--safe-right));
+        padding-bottom: calc(0.4rem + var(--safe-bottom));
+        gap: 0.3rem;
+      }
+      .player-main {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      .now-playing {
+        padding: 0 0.2rem;
+        font-size: 0.7rem;
+        gap: 0.3rem;
+      }
+      .control-row {
+        gap: 0.5rem;
+      }
+      .ctrl-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .ctrl-btn.play {
+        width: 46px;
+        height: 46px;
+      }
+      .ctrl-btn .material-icons {
+        font-size: 1.3rem;
+      }
+      .progress-bar-container {
+        height: 4px;
+      }
+      .player-toggle {
+        display: flex !important;
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+      }
     }
     .player-bar.collapsed .player-expanded { display: none; }
     .player-bar:not(.collapsed) .player-expanded { display: block; }
@@ -488,7 +565,20 @@
 @media (max-width: 480px) {
   .ctrl-btn { width: 44px; height: 44px; }
   .ctrl-btn.play { width: 52px; height: 52px; }
-  .seek-btn { padding: 0.5rem 0.75rem; font-size: 0.65rem; }
+  .seek-btn {
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+    @media (max-width: 480px) {
+      .seek-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.55rem;
+      }
+    }
 }
     .player-toggle .material-icons { transition: transform 0.2s ease; font-size: 1.25rem; }
     .player-bar:not(.collapsed) .player-toggle .material-icons { transform: rotate(180deg); }
@@ -544,7 +634,20 @@
 @media (max-width: 480px) {
   .ctrl-btn { width: 44px; height: 44px; }
   .ctrl-btn.play { width: 52px; height: 52px; }
-  .seek-btn { padding: 0.5rem 0.75rem; font-size: 0.65rem; }
+  .seek-btn {
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+    @media (max-width: 480px) {
+      .seek-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.55rem;
+      }
+    }
 }
     .ctrl-btn.play {
       width: 48px; height: 48px;
@@ -560,6 +663,41 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 480px) {
+      .extra-controls {
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .volume-control {
+        order: 1;
+        width: 100%;
+        justify-content: center;
+      }
+      .volume-control input {
+        width: 100px;
+      }
+      .speed-select {
+        order: 2;
+      }
+    }
+    @media (max-width: 480px) {
+      .extra-controls {
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .volume-control {
+        order: 1;
+        width: 100%;
+        justify-content: center;
+      }
+      .volume-control input {
+        width: 100px;
+      }
+      .speed-select {
+        order: 2;
+      }
     }
     .volume-control { display: flex; align-items: center; gap: 0.4rem; }
     .volume-control button { background: none; border: none; cursor: pointer; color: var(--text-muted); display: inline-flex; align-items: center; padding: 0.25rem; border-radius: 6px; transition: color 0.15s; }
@@ -596,7 +734,7 @@
     .seek-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.25rem;
       justify-content: center;
     }
     .seek-btn {
@@ -636,7 +774,20 @@
 @media (max-width: 480px) {
   .ctrl-btn { width: 44px; height: 44px; }
   .ctrl-btn.play { width: 52px; height: 52px; }
-  .seek-btn { padding: 0.5rem 0.75rem; font-size: 0.65rem; }
+  .seek-btn {
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+    @media (max-width: 480px) {
+      .seek-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.55rem;
+      }
+    }
 }
 
     .progress-bar-container {
@@ -648,6 +799,26 @@
       position: relative;
       overflow: hidden;
       border: 1px solid var(--border);
+    }
+    @media (max-width: 639px) {
+      .progress-bar-container {
+        height: 4px;
+      }
+      .progress-fill::after {
+        width: 8px;
+        height: 8px;
+        right: -3px;
+      }
+    }
+    @media (max-width: 639px) {
+      .progress-bar-container {
+        height: 4px;
+      }
+      .progress-fill::after {
+        width: 8px;
+        height: 8px;
+        right: -3px;
+      }
     }
     .progress-fill {
       background: linear-gradient(90deg, var(--accent), #3b82f6);
@@ -679,6 +850,18 @@
       font-family: 'Geist Mono', ui-monospace, monospace;
       padding: 0 0.25rem;
     }
+    @media (max-width: 639px) {
+      .time-info {
+        font-size: 0.55rem;
+        padding: 0 0.15rem;
+      }
+    }
+    @media (max-width: 639px) {
+      .time-info {
+        font-size: 0.55rem;
+        padding: 0 0.15rem;
+      }
+    }
     .player-message {
       font-size: 0.6rem;
       color: var(--accent);
@@ -703,6 +886,8 @@
       .brand p { display: none; }
       .search-box { flex: 1; }
       .header { padding: 0.4rem 0.75rem 0.2rem 0.75rem; }
+      .seek-group { gap: 0.25rem; }
+      .seek-btn { padding: 0.35rem 0.5rem; font-size: 0.55rem; }
     }
     @media (max-width: 360px) {
       :root {
@@ -749,7 +934,20 @@
 @media (max-width: 480px) {
   .ctrl-btn { width: 44px; height: 44px; }
   .ctrl-btn.play { width: 52px; height: 52px; }
-  .seek-btn { padding: 0.5rem 0.75rem; font-size: 0.65rem; }
+  .seek-btn {
+      flex: 0 1 auto;
+      min-width: 44px;
+      min-height: var(--touch-target);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+    @media (max-width: 480px) {
+      .seek-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.55rem;
+      }
+    }
 }
 
   </style>

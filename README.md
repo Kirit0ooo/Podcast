@@ -2,8 +2,6 @@
 
 A lightweight, single-file podcast player for the web. Browse and play 2,100+ episodes across categories (Full Show, 2nd Date Update, Awkward Tuesday, Phone Tap, and more) with a built-in audio player, seek controls, volume, playback speed, and resume support.
 
-**Live demo:** https://podcast-intl.vercel.app/
-
 ## Features
 
 - **Self-contained** — all episode data is embedded directly in `index.html`; no external data file or backend required.

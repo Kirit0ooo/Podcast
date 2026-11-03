@@ -788,7 +788,7 @@
   <div id="episodesContainer" class="episode-grid">
     <div class="status-message">📡 Loading episodes ...</div>
   </div>
-  <footer>Tap to Play Episodes</footer>
+  <footer>Tap to Play Episodes · Updated: <span id="lastUpdated"></span></footer>
 </div>
 
 <div class="player-bar" id="playerBar">
@@ -1551,6 +1551,11 @@ window.addEventListener('resize', () => {
 
   function init() {
     initPlayerToggle();
+    // Update last updated timestamp
+    const lastUpdated = document.getElementById('lastUpdated');
+    if (lastUpdated) {
+      lastUpdated.textContent = new Date().toLocaleString();
+    }
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {

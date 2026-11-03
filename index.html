@@ -211,6 +211,17 @@
     }
     .category-bar::-webkit-scrollbar { height: 3px; }
     .category-bar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .category-bar-wide { display: flex; }
+    .category-bar-narrow { display: none; width: 100%; padding: 0.5rem; font-size: var(--fs-fluid-base); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text); min-height: var(--touch-target); }
+
+    @media (max-width: 639px) {
+      .category-bar-wide { display: none; }
+      .category-bar-narrow { display: block; }
+    }
+    @media (min-width: 640px) {
+      .category-bar-wide { display: flex; }
+      .category-bar-narrow { display: none; }
+    }
     .cat-btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -743,7 +754,12 @@
       <input type="search" id="searchInput" placeholder="Search episodes…" aria-label="Search episodes">
     </div>
   </div>
-  <div class="category-bar" id="categoryBar"></div>
+  <div class="category-bar" id="categoryBar" role="group" aria-label="Episode categories">
+  <!-- Wide: buttons -->
+  <div class="category-bar-wide" id="categoryBarWide"></div>
+  <!-- Narrow: select -->
+  <select class="category-bar-narrow" id="categoryBarNarrow" aria-label="Filter episodes by category"></select>
+</div>
 </div>
 
 <div class="app-container">
@@ -1129,7 +1145,11 @@
   }
 
   function renderCategories(categories, activeCat) {
-    categoryBar.innerHTML = '';
+    const categoryBarWide = document.getElementById('categoryBarWide');
+    const categoryBarNarrow = document.getElementById('categoryBarNarrow');
+    
+    // Wide: buttons
+    categoryBarWide.innerHTML = '';
     categories.forEach(cat => {
       const btn = document.createElement('button');
       btn.classList.add('cat-btn');
@@ -1156,8 +1176,28 @@
         updateCurrentPlayingIndex();
         highlightPlayingCard();
       });
-      categoryBar.appendChild(btn);
+      categoryBarWide.appendChild(btn);
     });
+    
+    // Narrow: select
+    categoryBarNarrow.innerHTML = '';
+    categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat === 'ALL' ? '📁 All Episodes' : cat;
+      opt.selected = cat === activeCat;
+      categoryBarNarrow.appendChild(opt);
+    });
+    
+    categoryBarNarrow.onchange = (e) => {
+      currentCategory = e.target.value;
+      saveSelectedCategory(currentCategory);
+      updateFilteredEpisodes();
+      renderCategories(categories, currentCategory);
+      renderEpisodes();
+      updateCurrentPlayingIndex();
+      highlightPlayingCard();
+    };
   }
 
   function renderEpisodes() {

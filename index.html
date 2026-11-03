@@ -330,9 +330,36 @@
       box-shadow: 0 -8px 32px -12px rgba(0,0,0,0.6);
       padding: 0.7rem 1rem;
       z-index: 100;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto 1fr;
       gap: 0.5rem;
+      transition: grid-template-rows 0.25s ease;
+    }
+    .player-bar.collapsed .player-expanded { display: none; }
+    .player-bar:not(.collapsed) .player-expanded { display: block; }
+    .player-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+      margin-left: auto;
+    }
+    .player-toggle:hover { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .player-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .player-toggle .material-icons { transition: transform 0.2s ease; font-size: 1.25rem; }
+    .player-bar:not(.collapsed) .player-toggle .material-icons { transform: rotate(180deg); }
+    @media (min-width: 768px) {
+      .player-toggle { display: none !important; }
+      .player-bar { grid-template-rows: auto auto; }
+      .player-expanded { display: block !important; }
+      .player-bar.collapsed { grid-template-rows: auto auto; }
     }
     .now-playing {
       display: flex;
@@ -551,46 +578,53 @@
 </div>
 
 <div class="player-bar" id="playerBar">
-  <div class="now-playing">
-    <strong>🎵 Now:</strong>
-    <span id="currentTrackTitle" aria-live="polite">—</span>
-  </div>
-  <div class="control-row">
-    <button class="ctrl-btn" id="prevBtn" aria-label="Previous episode">
-      <span class="material-icons">skip_previous</span>
-    </button>
-    <button class="ctrl-btn" id="playPauseBtn" aria-label="Play / Pause">
-      <span class="material-icons">play_arrow</span>
-    </button>
-    <button class="ctrl-btn" id="nextBtn" aria-label="Next episode">
-      <span class="material-icons">skip_next</span>
-    </button>
-  </div>
-  <div class="seek-group" id="seekGroup">
-  </div>
-  <div class="progress-bar-container" id="progressBarContainer" aria-label="Seek through episode" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
-  <div class="time-info">
-    <span id="currentTimeDisplay">0:00</span>
-    <span id="remainingTimeDisplay">-0:00</span>
-    <span id="durationDisplay">—</span>
-  </div>
-  <div class="extra-controls">
-    <div class="volume-control">
-      <button id="muteBtn" aria-label="Mute / Unmute">
-        <span class="material-icons">volume_up</span>
-      </button>
-      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+  <div class="player-main">
+    <div class="now-playing">
+      <strong>🎵 Now:</strong>
+      <span id="currentTrackTitle" aria-live="polite">—</span>
     </div>
-    <select id="speedSelect" class="speed-select" aria-label="Playback speed">
-      <option value="0.5">0.5x</option>
-      <option value="0.75">0.75x</option>
-      <option value="1" selected>1x</option>
-      <option value="1.25">1.25x</option>
-      <option value="1.5">1.5x</option>
-      <option value="2">2x</option>
-    </select>
+    <div class="control-row">
+      <button class="ctrl-btn" id="prevBtn" aria-label="Previous episode">
+        <span class="material-icons">skip_previous</span>
+      </button>
+      <button class="ctrl-btn" id="playPauseBtn" aria-label="Play / Pause">
+        <span class="material-icons">play_arrow</span>
+      </button>
+      <button class="ctrl-btn" id="nextBtn" aria-label="Next episode">
+        <span class="material-icons">skip_next</span>
+      </button>
+    </div>
+    <div class="progress-bar-container" id="progressBarContainer" aria-label="Seek through episode" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <button class="player-toggle" id="playerToggle" aria-expanded="false" aria-controls="playerExpandedContent" aria-label="Expand player controls">
+      <span class="material-icons">expand_more</span>
+    </button>
+  </div>
+  <div class="player-expanded" id="playerExpandedContent" hidden>
+    <div class="seek-group" id="seekGroup">
+    </div>
+    <div class="time-info">
+      <span id="currentTimeDisplay">0:00</span>
+      <span id="remainingTimeDisplay">-0:00</span>
+      <span id="durationDisplay">—</span>
+    </div>
+    <div class="extra-controls">
+      <div class="volume-control">
+        <button id="muteBtn" aria-label="Mute / Unmute">
+          <span class="material-icons">volume_up</span>
+        </button>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+      </div>
+      <select id="speedSelect" class="speed-select" aria-label="Playback speed">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2x</option>
+      </select>
+    </div>
   </div>
   <div id="playerMessage" class="player-message" aria-live="polite"></div>
   <audio id="audioPlayer" preload="metadata">
@@ -617,6 +651,9 @@
   const muteBtn = document.getElementById('muteBtn');
   const speedSelect = document.getElementById('speedSelect');
   const seekGroup = document.getElementById('seekGroup');
+  const playerToggle = document.getElementById('playerToggle');
+  const playerBar = document.getElementById('playerBar');
+  const playerExpanded = document.getElementById('playerExpandedContent');
 
   let allEpisodes = [];
   let currentCategory = "ALL";
@@ -1235,7 +1272,32 @@
     audioPlayer.addEventListener('playing', () => setLoadingState(false));
   }
 
+  const PLAYER_EXPANDED_KEY = 'playerBarExpanded';
+
+  function initPlayerToggle() {
+    const saved = localStorage.getItem(PLAYER_EXPANDED_KEY);
+    const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+    const expanded = isDesktop || saved === 'true';
+    setPlayerExpanded(expanded);
+    
+    playerToggle?.addEventListener('click', () => {
+      const next = !playerBar.classList.contains('collapsed');
+      setPlayerExpanded(next);
+    });
+    
+    window.matchMedia('(min-width: 768px)').addEventListener('change', e => {
+      if (e.matches) setPlayerExpanded(true);
+    });
+  }
+
+  function setPlayerExpanded(expanded) {
+    playerBar.classList.toggle('collapsed', !expanded);
+    playerToggle?.setAttribute('aria-expanded', expanded);
+    localStorage.setItem(PLAYER_EXPANDED_KEY, expanded);
+  }
+
   function init() {
+    initPlayerToggle();
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {

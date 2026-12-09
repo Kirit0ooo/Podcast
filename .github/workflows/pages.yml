@@ -1,8 +1,9 @@
+---
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -19,16 +20,12 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+      - uses: actions/checkout@v4.1.1
 
       - name: Setup Pages
-        uses: >-
-          actions/configure-pages@0ec4a4e730b18be4a521d52c0e9d2e7a75778228 # v3.0.0
+        uses: actions/configure-pages@v5
       - name: Upload artifact
-        uses: >-
-          actions/upload-pages-artifact@d4c4f0b6d8243571125755e32e44e6e01b76f54c # v3.0.2
+        uses: actions/upload-pages-artifact@v3
       - name: Deploy to GitHub Pages
         id: deploy
-        uses: >-
-          actions/deploy-pages@54709775c7135560ce758694b9b581d23792566 # v4.0.5
-
+        uses: actions/deploy-pages@v4

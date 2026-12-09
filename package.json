@@ -7,7 +7,7 @@
     "validate": "html-validate index.html",
     "lint": "npm run validate",
     "dev": "python3 -m http.server 8000",
-    "test": "npm run lint"
+    "test": "npm run lint && node scripts/validate-inline-js.test.js"
   },
   "keywords": [
     "podcast",

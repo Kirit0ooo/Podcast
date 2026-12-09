@@ -1,0 +1,26 @@
+{
+  "name": "podcast-player",
+  "version": "1.0.0",
+  "description": "A lightweight, single-file podcast player for the web",
+  "main": "index.html",
+  "scripts": {
+    "validate": "html-validate index.html",
+    "lint": "npm run validate",
+    "dev": "python3 -m http.server 8000",
+    "test": "npm run lint"
+  },
+  "keywords": [
+    "podcast",
+    "audio-player",
+    "html",
+    "javascript"
+  ],
+  "author": "Kirit0ooo",
+  "license": "MIT",
+  "devDependencies": {
+    "html-validate": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

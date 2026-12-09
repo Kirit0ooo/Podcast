@@ -1,0 +1,20 @@
+# Code owners for pull request reviews
+# Format: <path> @<github-username>
+
+# Main application
+index.html @Kirit0ooo
+
+# Configuration files
+.github/workflows/ @Kirit0ooo
+*.yml @Kirit0ooo
+
+# Documentation
+README.md @Kirit0ooo
+CHANGELOG.md @Kirit0ooo
+LICENSE @Kirit0ooo
+
+# Package configuration
+package.json @Kirit0ooo
+
+# Default owner
+* @Kirit0ooo

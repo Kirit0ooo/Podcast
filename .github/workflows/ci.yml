@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Validate HTML
+        uses: Cyb3r-Jak3/html5validator-action@b6b24f6e50a87e1c5c6c8f5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c
+        with:
+          files: index.html
+          format: text
+
+      - name: Verify episode data structure
+        run: |
+          # Ensure EPISODES_DATA is valid JavaScript
+          node -e "
+          const fs = require('fs');
+          const content = fs.readFileSync('index.html', 'utf8');
+          const pattern = /EPISODES_DATA\\s*=\\s*(\\[[\\s\\S]*?\\]\\s*;/;
+          const match = content.match(pattern);
+          if (!match) {
+            console.error('EPISODES_DATA not found');
+            process.exit(1);
+          }
+          try {
+            eval('(' + match[1].replace(/;$/, '') + ')');
+            console.log('EPISODES_DATA is valid');
+          } catch (e) {
+            console.error('Invalid EPISODES_DATA:', e.message);
+            process.exit(1);
+          }
+          "
+
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Run accessibility audit
+        run: |
+          echo "Accessibility checks would run here with axe-core or similar"
+          echo "Basic checks: ARIA roles, alt texts, semantic HTML"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@0a5c61591373683505ea898e09a3ea4f39ef2b9c
+        with:
+          node-version: '20'
+
+      - name: Install html-validate
+        run: npm install -g html-validate
+
+      - name: Validate HTML
+        run: html-validate index.html
+

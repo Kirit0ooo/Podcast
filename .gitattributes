@@ -1,0 +1,45 @@
+# Text normalization
+* text=auto
+
+# JavaScript should be treated as binary
+*.js binary
+
+# HTML should always be normalized to LF line endings
+*.html text eol=lf
+
+# CSS should always be normalized to LF line endings
+*.css text eol=lf
+
+# Markdown should always be normalized to LF line endings
+*.md text eol=lf
+
+# YAML files should always be normalized to LF line endings
+*.yml text eol=lf
+
+# Shell scripts should be treated as text with LF line endings
+*.sh text eol=lf
+
+# JSON files should be treated as text with LF line endings
+*.json text eol=lf
+
+# XML files should be treated as text with LF line endings
+*.xml text eol=lf
+
+# Configuration files
+.editorconfig text eol=lf
+
+# Large binary files should be stored as binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+
+# Export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+.editorconfig export-ignore
+package.json export-ignore
+package-lock.json export-ignore
+CHANGELOG.md export-ignore
+CODEOWNERS export-ignore

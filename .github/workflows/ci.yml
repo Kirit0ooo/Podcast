@@ -29,6 +29,9 @@ jobs:
       - name: Validate HTML
         run: npx html-validate index.html
 
+      - name: Validate inline JavaScript syntax
+        run: node scripts/validate-inline-js.js
+
       - name: Verify episode data structure
         run: |
           # Ensure EPISODES_DATA is valid JSON

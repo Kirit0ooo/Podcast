@@ -31,18 +31,18 @@ jobs:
 
       - name: Verify episode data structure
         run: |
-          # Ensure EPISODES_DATA is valid JavaScript
+          # Ensure EPISODES_DATA is valid JSON
           node -e "
           const fs = require('fs');
           const content = fs.readFileSync('index.html', 'utf8');
-          const pattern = /EPISODES_DATA\\s*=\\s*(\\[[\\s\\S]*?\\]\\s*;/;
+          const pattern = /EPISODES_DATA\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*;/;
           const match = content.match(pattern);
           if (!match) {
             console.error('EPISODES_DATA not found');
             process.exit(1);
           }
           try {
-            eval('(' + match[1].replace(/;$/, '') + ')');
+            JSON.parse(match[1]);
             console.log('EPISODES_DATA is valid');
           } catch (e) {
             console.error('Invalid EPISODES_DATA:', e.message);

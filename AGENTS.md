@@ -89,6 +89,9 @@ Use conventional commits:
 
 Follow the safe local-only workflow documented in `PI_LOCAL_COMMIT_AND_MERGE.md`. Key principles:
 
+### Autonomy
+- When you are confident in a fix, change, or feature and every check in the Testing Checklist passes, commit immediately without asking for confirmation. Confidence never waives the Safety Rules: commits stay local, nothing is pushed, and every commit is backed by real command output.
+
 ### Safety Rules
 - **Local-only**: Never push, fetch, pull, or synchronize with remotes. All operations are local commits and local branch merges only.
 - **No destructive operations**: No `git reset --hard`, `git clean`, rebase, history rewriting, commit amendment, or branch deletion.

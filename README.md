@@ -23,7 +23,9 @@ A lightweight, single-file podcast player for the web. Browse and play 1,489 epi
 
 ```
 .
-├── index.html      # The entire app (UI + styles + logic + embedded episode data)
+├── index.html      # HTML structure + embedded EPISODES_DATA (1,489 episodes)
+├── css/style.css   # All styles (extracted from index.html)
+├── js/app.js       # All application logic (extracted from index.html)
 ├── podcast.png     # Favicon / app icon
 ├── LICENSE         # MIT
 └── .github/

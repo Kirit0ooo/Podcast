@@ -1,0 +1,850 @@
+  const categoryBar = document.getElementById('categoryBar');
+  const container = document.getElementById('episodesContainer');
+  const audioPlayer = document.getElementById('audioPlayer');
+  const currentTrackSpan = document.getElementById('currentTrackTitle');
+  const progressFill = document.getElementById('progressFill');
+  const progressBarContainer = document.getElementById('progressBarContainer');
+  const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+  const remainingTimeDisplay = document.getElementById('remainingTimeDisplay');
+  const durationDisplay = document.getElementById('durationDisplay');
+  const currentTimeDisplayExpanded = document.getElementById('currentTimeDisplayExpanded');
+  const remainingTimeDisplayExpanded = document.getElementById('remainingTimeDisplayExpanded');
+  const durationDisplayExpanded = document.getElementById('durationDisplayExpanded');
+  const playerMessageDiv = document.getElementById('playerMessage');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const playPauseIcon = playPauseBtn.querySelector('.material-icons');
+  const volumeSlider = document.getElementById('volumeSlider');
+  const muteBtn = document.getElementById('muteBtn');
+  const speedSelect = document.getElementById('speedSelect');
+  const seekGroup = document.getElementById('seekGroup');
+  const playerToggle = document.getElementById('playerToggle');
+  const playerBar = document.getElementById('playerBar');
+  const playerExpanded = document.getElementById('playerExpandedContent');
+
+  let allEpisodes = [];
+  let currentCategory = "ALL";
+  let currentFilteredEpisodes = [];
+  let searchQuery = "";
+  let currentPlayingIndex = -1;
+  let lastSaveTime = 0;
+  let loadingSpinnerTimer = null;
+
+  const STORAGE_PLAYER = 'podcastPlayerState';
+  const STORAGE_CATEGORY = 'podcastSelectedCategory';
+  const STORAGE_VOLUME = 'podcastVolume';
+
+  function toAbsoluteUrl(relative) {
+    if (!relative) return '';
+    try {
+      return new URL(relative, window.location.href).href;
+    } catch (e) {
+      return relative;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+  function escapeAttr(str) {
+    return String(str).replace(/[&"]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '"') return '&quot;';
+      return m;
+    }).replace(/[<>]/g, function(m) {
+      return m === '<' ? '&lt;' : '&gt;';
+    });
+  }
+
+  function formatDurationSec(seconds) {
+    if (isNaN(seconds) || seconds === Infinity) return "—";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  function formatRemainingSec(current, duration) {
+    if (!duration || isNaN(duration)) return "-0:00";
+    const remaining = duration - current;
+    const mins = Math.floor(Math.abs(remaining) / 60);
+    const secs = Math.floor(Math.abs(remaining) % 60);
+    return `${remaining < 0 ? '+' : '-'}${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  function formatDurationString(secStr) {
+    let sec = parseInt(secStr, 10);
+    if (isNaN(sec)) return "—";
+    return formatDurationSec(sec);
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return "";
+    try {
+      let d = new Date(dateStr);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    } catch (e) { return ""; }
+  }
+
+  const CATEGORY_RULES = [
+    { pattern: /^full show/i, category: "FULL SHOW", icon: "podcasts" },
+    { pattern: /second date update classics/i, category: "2nd Date Classics", icon: "history" },
+    { pattern: /second date update update/i, category: "2nd Date UPDATE", icon: "update" },
+    { pattern: /second date update/i, category: "2nd Date Update", icon: "favorite" },
+    { pattern: /awkward tuesday/i, category: "Awkward Tuesday", icon: "sentiment_very_dissatisfied" },
+    { pattern: /awkward thursday/i, category: "Awkward Thursday", icon: "sentiment_very_dissatisfied" },
+    { pattern: /textual healing/i, category: "Textual Healing", icon: "chat" },
+    { pattern: /closure call/i, category: "Closure Call", icon: "call" },
+    { pattern: /blind love is\?/i, category: "Blind Love Is?", icon: "visibility" },
+    { pattern: /say yes to the ex/i, category: "Say Yes To The Ex", icon: "heart_broken" },
+    { pattern: /phone tap/i, category: "Phone Tap", icon: "phone" },
+    { pattern: /brooke breaks you up/i, category: "Brooke Breaks You Up", icon: "person_remove" },
+    { pattern: /alexis asks you out/i, category: "Alexis Asks You Out", icon: "person_add" },
+    { pattern: /loser lines/i, category: "Loser Line", icon: "trending_down" }
+  ];
+
+  function getCategoryInfo(title) {
+    const lowerTitle = title.toLowerCase();
+    for (let rule of CATEGORY_RULES) {
+      if (rule.pattern.test(lowerTitle)) {
+        return { name: rule.category, icon: rule.icon };
+      }
+    }
+    return { name: "Other Segments", icon: "music_note" };
+  }
+
+  function getCategoryFromTitle(title) {
+    return getCategoryInfo(title).name;
+  }
+
+  function buildCategories(episodes) {
+    let cats = new Set();
+    cats.add("ALL");
+    episodes.forEach(ep => cats.add(getCategoryFromTitle(ep.title)));
+    return Array.from(cats);
+  }
+
+  function savePlayerStateNow() {
+    if (!audioPlayer.src || audioPlayer.src === '') return;
+    const state = {
+      url: audioPlayer.src,
+      title: currentTrackSpan.innerText !== '—' ? currentTrackSpan.innerText : '',
+      currentTime: audioPlayer.currentTime || 0,
+      isPlaying: !audioPlayer.paused && !audioPlayer.ended
+    };
+    localStorage.setItem(STORAGE_PLAYER, JSON.stringify(state));
+  }
+
+  function throttleSave() {
+    const now = Date.now();
+    if (now - lastSaveTime > 1000) {
+      savePlayerStateNow();
+      lastSaveTime = now;
+    }
+  }
+
+  function clearStoredPlayerState() {
+    localStorage.removeItem(STORAGE_PLAYER);
+  }
+
+  function saveSelectedCategory(category) {
+    localStorage.setItem(STORAGE_CATEGORY, category);
+  }
+
+  function getSavedCategory() {
+    return localStorage.getItem(STORAGE_CATEGORY) || "ALL";
+  }
+
+  function saveVolume(volume) {
+    localStorage.setItem(STORAGE_VOLUME, volume);
+  }
+
+  function getSavedVolume() {
+    const vol = localStorage.getItem(STORAGE_VOLUME);
+    return vol !== null ? parseFloat(vol) : 1;
+  }
+
+  function updateTimeAndProgress() {
+    if (!audioPlayer.duration || isNaN(audioPlayer.duration)) {
+      durationDisplay.textContent = "--:--";
+      remainingTimeDisplay.textContent = "--:--";
+      if (durationDisplayExpanded) durationDisplayExpanded.textContent = "--:--";
+      if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "--:--";
+      progressFill.style.width = "0%";
+      progressBarContainer.setAttribute('aria-valuenow', 0);
+      progressBarContainer.classList.add('no-audio');
+      return;
+    }
+    progressBarContainer.classList.remove('no-audio');
+    const current = audioPlayer.currentTime;
+    const duration = audioPlayer.duration;
+    currentTimeDisplay.textContent = formatDurationSec(current);
+    remainingTimeDisplay.textContent = formatRemainingSec(current, duration);
+    durationDisplay.textContent = formatDurationSec(duration);
+    if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = formatDurationSec(current);
+    if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = formatRemainingSec(current, duration);
+    if (durationDisplayExpanded) durationDisplayExpanded.textContent = formatDurationSec(duration);
+    const percent = (current / duration) * 100;
+    progressFill.style.width = `${percent}%`;
+    progressBarContainer.setAttribute('aria-valuenow', Math.floor(percent));
+  }
+
+  let messageTimeout;
+  function setPlayerMessage(msg, isError = false) {
+    if (messageTimeout) clearTimeout(messageTimeout);
+    playerMessageDiv.textContent = msg;
+    playerMessageDiv.style.color = isError ? '#c26e2e' : '#2c6e5c';
+    messageTimeout = setTimeout(() => {
+      playerMessageDiv.textContent = '';
+    }, 3000);
+  }
+
+  function setLoadingState(loading) {
+    let playButton = null;
+    document.querySelectorAll('.play-button').forEach(btn => {
+      if (btn.getAttribute('data-url') === audioPlayer.src) playButton = btn;
+    });
+    if (playButton) {
+      if (loading) {
+        playButton.classList.add('loading');
+        const icon = playButton.querySelector('.material-icons');
+        if (icon) icon.textContent = 'autorenew';
+      } else {
+        playButton.classList.remove('loading');
+        const icon = playButton.querySelector('.material-icons');
+        if (icon) icon.textContent = 'play_circle';
+      }
+    }
+  }
+
+  function updateFilteredEpisodes() {
+    let base;
+    if (currentCategory === "ALL") {
+      base = [...allEpisodes];
+    } else {
+      base = allEpisodes.filter(ep => getCategoryFromTitle(ep.title) === currentCategory);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      base = base.filter(ep => (ep.title || '').toLowerCase().includes(q));
+    }
+    currentFilteredEpisodes = base;
+  }
+
+  function updateCurrentPlayingIndex() {
+    if (!audioPlayer.src || audioPlayer.src === '') {
+      currentPlayingIndex = -1;
+      return;
+    }
+    const index = currentFilteredEpisodes.findIndex(ep => ep.audio_url_abs === audioPlayer.src);
+    currentPlayingIndex = index;
+  }
+
+  function playEpisode(url, title, artworkUrl = '') {
+    if (audioPlayer.src === url && !audioPlayer.paused) return;
+    clearStoredPlayerState();
+    audioPlayer.src = url;
+    audioPlayer.load();
+    setLoadingState(true);
+    audioPlayer.play().catch(err => {
+      console.warn("Play error", err);
+      setPlayerMessage("⚠️ Cannot play – check network or file", true);
+      setLoadingState(false);
+    });
+    currentTrackSpan.innerText = title;
+    // Update track artwork
+    const trackArtwork = document.querySelector('.track-artwork');
+    if (trackArtwork && artworkUrl) {
+      trackArtwork.style.backgroundImage = `url(${artworkUrl})`;
+      trackArtwork.style.backgroundSize = 'cover';
+      trackArtwork.style.backgroundPosition = 'center';
+    } else if (trackArtwork) {
+      trackArtwork.style.backgroundImage = '';
+    }
+    setPlayerMessage("▶️ Loading episode...", false);
+    updateCurrentPlayingIndex();
+    highlightPlayingCard();
+    savePlayerStateNow();
+    updatePlayPauseIcon();
+    audioPlayer.addEventListener('canplaythrough', () => setLoadingState(false), { once: true });
+    audioPlayer.addEventListener('error', () => setLoadingState(false), { once: true });
+  }
+
+  function togglePlayPause() {
+    if (!audioPlayer.src || audioPlayer.src === '') return;
+    if (audioPlayer.paused) {
+      audioPlayer.play().catch(err => setPlayerMessage("⚠️ Playback failed", true));
+    } else {
+      audioPlayer.pause();
+    }
+    updatePlayPauseIcon();
+    savePlayerStateNow();
+  }
+
+  function updatePlayPauseIcon() {
+    if (!audioPlayer.src || audioPlayer.src === '') {
+      playPauseIcon.textContent = 'play_arrow';
+      return;
+    }
+    playPauseIcon.textContent = audioPlayer.paused ? 'play_arrow' : 'pause';
+  }
+
+  function playPrevious() {
+    if (currentFilteredEpisodes.length === 0) return;
+    if (currentPlayingIndex === -1) {
+      const ep = currentFilteredEpisodes[0];
+      if (ep) playEpisode(ep.audio_url_abs, ep.title);
+      return;
+    }
+    let newIndex = currentPlayingIndex - 1;
+    if (newIndex < 0) newIndex = currentFilteredEpisodes.length - 1;
+    const ep = currentFilteredEpisodes[newIndex];
+    if (ep) playEpisode(ep.audio_url_abs, ep.title);
+  }
+
+  function playNext() {
+    if (currentFilteredEpisodes.length === 0) return;
+    if (currentPlayingIndex === -1) {
+      const ep = currentFilteredEpisodes[0];
+      if (ep) playEpisode(ep.audio_url_abs, ep.title);
+      return;
+    }
+    let newIndex = currentPlayingIndex + 1;
+    if (newIndex >= currentFilteredEpisodes.length) newIndex = 0;
+    const ep = currentFilteredEpisodes[newIndex];
+    if (ep) {
+      playEpisode(ep.audio_url_abs, ep.title);
+      setPlayerMessage("⏩ Auto‑playing next episode", false);
+    }
+  }
+
+  function highlightPlayingCard() {
+    const currentUrl = audioPlayer.src;
+    document.querySelectorAll('.episode-card').forEach(card => {
+      const btn = card.querySelector('.play-button');
+      if (btn && btn.getAttribute('data-url') === currentUrl && currentUrl !== '') {
+        card.classList.add('current-playing');
+      } else {
+        card.classList.remove('current-playing');
+      }
+    });
+  }
+
+  function renderCategories(categories, activeCat) {
+    const categoryBarWide = document.getElementById('categoryBarWide');
+    const categoryBarNarrow = document.getElementById('categoryBarNarrow');
+    
+    // Wide: buttons
+    categoryBarWide.innerHTML = '';
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.classList.add('cat-btn');
+      btn.setAttribute('aria-label', `Filter episodes by category ${cat}`);
+      if (cat === "ALL") {
+        btn.innerHTML = `<span class="material-icons">apps</span> ALL`;
+      } else {
+        let icon = "category";
+        for (let rule of CATEGORY_RULES) {
+          if (rule.category === cat) {
+            icon = rule.icon;
+            break;
+          }
+        }
+        btn.innerHTML = `<span class="material-icons">${icon}</span> ${cat}`;
+      }
+      if (cat === activeCat) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        currentCategory = cat;
+        saveSelectedCategory(currentCategory);
+        updateFilteredEpisodes();
+        renderCategories(categories, currentCategory);
+        renderEpisodes();
+        updateCurrentPlayingIndex();
+        highlightPlayingCard();
+      });
+      categoryBarWide.appendChild(btn);
+    });
+    
+    // Narrow: select
+    categoryBarNarrow.innerHTML = '';
+    categories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat === 'ALL' ? '📁 All Episodes' : cat;
+      opt.selected = cat === activeCat;
+      categoryBarNarrow.appendChild(opt);
+    });
+    
+    categoryBarNarrow.onchange = (e) => {
+      currentCategory = e.target.value;
+      saveSelectedCategory(currentCategory);
+      updateFilteredEpisodes();
+      renderCategories(categories, currentCategory);
+      renderEpisodes();
+      updateCurrentPlayingIndex();
+      highlightPlayingCard();
+    };
+  }
+
+  function renderEpisodes() {
+    updateFilteredEpisodes();
+    const filtered = currentFilteredEpisodes;
+    container.innerHTML = '';
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="no-results">✨ No episodes in this category</div>';
+      return;
+    }
+    filtered.forEach(ep => {
+      const card = document.createElement('div');
+      card.className = 'episode-card';
+      const catInfo = getCategoryInfo(ep.title);
+      const durationFmt = formatDurationString(ep.duration);
+      const dateFmt = formatDate(ep.pub_date);
+      const isCurrentPlaying = (audioPlayer.src === ep.audio_url_abs);
+      if (isCurrentPlaying) card.classList.add('current-playing');
+      card.innerHTML = `
+        <div class="category-badge">
+          <span class="material-icons">${catInfo.icon}</span>
+          ${escapeHtml(catInfo.name)}
+        </div>
+        <div class="episode-title">${escapeHtml(ep.title)}</div>
+        <div class="episode-meta">
+          <span>📅 ${dateFmt || 'recent'}</span>
+          <span>⏱️ ${durationFmt}</span>
+        </div>
+        <button class="play-button" data-url="${escapeAttr(ep.audio_url_abs)}" data-title="${escapeAttr(ep.title)}" data-artwork="${escapeAttr(ep.artwork_url || '')}" aria-label="Play episode: ${escapeAttr(ep.title)}">
+          <span class="material-icons">play_circle</span> Play episode
+        </button>
+      `;
+      container.appendChild(card);
+    });
+    highlightPlayingCard();
+  }
+
+    container.addEventListener('click', (e) => {
+    const playBtn = e.target.closest('.play-button');
+    if (!playBtn) return;
+    const url = playBtn.getAttribute('data-url');
+    const title = playBtn.getAttribute('data-title');
+    const artwork = playBtn.getAttribute('data-artwork') || '';
+    if (audioPlayer.src === url && !audioPlayer.paused) {
+      audioPlayer.pause();
+      updatePlayPauseIcon();
+      savePlayerStateNow();
+      return;
+    }
+    playEpisode(url, title, artwork);
+  });
+
+  const SEEK_BUTTONS = [
+    { offset: -180, label: '−3m', priority: 4, icon: 'replay' },
+    { offset: -120, label: '−2m', priority: 3, icon: 'replay' },
+    { offset: -60,  label: '−60s', priority: 2, icon: 'replay' },
+    { offset: -30,  label: '−30s', priority: 1, icon: 'replay' },
+    { offset: 30,   label: '+30s', priority: 1, icon: 'forward' },
+    { offset: 60,   label: '+1m',  priority: 2, icon: 'forward' },
+    { offset: 120,  label: '+2m',  priority: 3, icon: 'forward' },
+    { offset: 180,  label: '+3m',  priority: 4, icon: 'forward' },
+  ];
+
+function createSeekButtons() {
+    seekGroup.innerHTML = '';
+    const width = window.innerWidth;
+    const maxPriority = width >= 768 ? 4 : width >= 640 ? 3 : width >= 480 ? 2 : 1;
+    
+    SEEK_BUTTONS.filter(b => b.priority <= maxPriority).forEach(btn => {
+      const el = document.createElement('button');
+      el.className = 'seek-btn';
+      el.dataset.seek = btn.offset;
+      el.innerHTML = `<span class="material-icons">${btn.icon}</span> ${btn.label}`;
+      el.addEventListener('click', () => {
+        if (!audioPlayer.src || audioPlayer.src === '') return;
+        let newTime = audioPlayer.currentTime + btn.offset;
+        newTime = Math.max(0, Math.min(newTime, audioPlayer.duration || Infinity));
+        audioPlayer.currentTime = newTime;
+        updateTimeAndProgress();
+        savePlayerStateNow();
+      });
+      seekGroup.appendChild(el);
+    });
+  }
+
+// Rebuild seek buttons on resize (debounced)
+let seekResizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(seekResizeTimer);
+  seekResizeTimer = setTimeout(createSeekButtons, 150);
+});function initProgressBar() {
+    progressBarContainer.addEventListener('click', (e) => {
+      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+      const rect = progressBarContainer.getBoundingClientRect();
+      const percent = (e.clientX - rect.left) / rect.width;
+      audioPlayer.currentTime = percent * audioPlayer.duration;
+      updateTimeAndProgress();
+      savePlayerStateNow();
+    });
+    
+    // Keyboard support for progress bar
+    progressBarContainer.addEventListener('keydown', (e) => {
+      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+      let percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+      switch (e.key) {
+        case 'ArrowLeft':
+          e.preventDefault();
+          percent = Math.max(0, percent - 5);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          percent = Math.min(100, percent + 5);
+          break;
+        case 'Home':
+          e.preventDefault();
+          percent = 0;
+          break;
+        case 'End':
+          e.preventDefault();
+          percent = 100;
+          break;
+        default:
+          return;
+      }
+      audioPlayer.currentTime = (percent / 100) * audioPlayer.duration;
+      updateTimeAndProgress();
+      savePlayerStateNow();
+    });
+  }
+
+  function restorePlayerState() {
+    const saved = localStorage.getItem(STORAGE_PLAYER);
+    if (!saved) return false;
+    try {
+      const state = JSON.parse(saved);
+      if (state.url && state.url !== '' && state.title) {
+        const exists = allEpisodes.some(ep => ep.audio_url_abs === state.url);
+        if (!exists) {
+          clearStoredPlayerState();
+          return false;
+        }
+        audioPlayer.src = state.url;
+        currentTrackSpan.innerText = state.title;
+        const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
+        if (!isNaN(savedSpeed)) audioPlayer.playbackRate = savedSpeed;
+        audioPlayer.addEventListener('loadedmetadata', () => {
+          audioPlayer.currentTime = state.currentTime || 0;
+          if (state.isPlaying) {
+            audioPlayer.play().catch(err => {
+              console.warn("Autoplay blocked:", err);
+              setPlayerMessage("▶️ Tap play to resume episode", false);
+            });
+          }
+          updatePlayPauseIcon();
+          updateTimeAndProgress();
+          updateCurrentPlayingIndex();
+          highlightPlayingCard();
+        }, { once: true });
+        if (audioPlayer.readyState >= 1) {
+          audioPlayer.currentTime = state.currentTime || 0;
+          if (state.isPlaying) audioPlayer.play().catch(()=>{});
+        }
+        return true;
+      }
+    } catch(e) {
+      clearStoredPlayerState();
+    }
+    return false;
+  }
+
+  function initVolume() {
+    const savedVol = getSavedVolume();
+    audioPlayer.volume = savedVol;
+    volumeSlider.value = savedVol;
+    updateVolumeFill();
+    
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      audioPlayer.volume = val;
+      saveVolume(val);
+      updateVolumeFill();
+      updateMuteIcon();
+    });
+    
+    // Keyboard support for volume slider
+    volumeSlider.addEventListener('keydown', (e) => {
+      let val = parseFloat(volumeSlider.value);
+      switch (e.key) {
+        case 'ArrowUp':
+          e.preventDefault();
+          val = Math.min(1, val + 0.1);
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          val = Math.max(0, val - 0.1);
+          break;
+        case 'Home':
+          e.preventDefault();
+          val = 1;
+          break;
+        case 'End':
+          e.preventDefault();
+          val = 0;
+          break;
+        default:
+          return;
+      }
+      audioPlayer.volume = val;
+      volumeSlider.value = val;
+      saveVolume(val);
+      updateVolumeFill();
+      updateMuteIcon();
+    });
+    
+    let previousVolume = 1;
+    muteBtn.addEventListener('click', () => {
+      if (audioPlayer.volume > 0) {
+        previousVolume = audioPlayer.volume;
+        audioPlayer.volume = 0;
+        volumeSlider.value = 0;
+      } else {
+        audioPlayer.volume = previousVolume > 0 ? previousVolume : 1;
+        volumeSlider.value = audioPlayer.volume;
+      }
+      saveVolume(audioPlayer.volume);
+      updateVolumeFill();
+      updateMuteIcon();
+    });
+  }
+  function updateVolumeFill() {
+    const percent = (volumeSlider.value * 100);
+    volumeFill.style.width = `${percent}%`;
+  }
+
+  function updateMuteIcon() {
+    muteBtn.querySelector('.material-icons').textContent = audioPlayer.volume === 0 ? 'volume_off' : 'volume_up';
+  }
+  function initSpeed() {
+    const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
+    if (!isNaN(savedSpeed)) { audioPlayer.playbackRate = savedSpeed; speedSelect.value = savedSpeed; }
+    speedSelect.addEventListener('change', () => {
+      audioPlayer.playbackRate = parseFloat(speedSelect.value);
+      localStorage.setItem('podcastSpeed', speedSelect.value);
+    });
+    audioPlayer.addEventListener('ratechange', () => {
+      speedSelect.value = audioPlayer.playbackRate;
+    });
+  }
+
+  function initKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON') return;
+      switch (e.key) {
+        case ' ':
+        case 'Space':
+          e.preventDefault();
+          togglePlayPause();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          if (audioPlayer.src) {
+            audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 15);
+            updateTimeAndProgress();
+            savePlayerStateNow();
+          }
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          if (audioPlayer.src) {
+            audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 15);
+            updateTimeAndProgress();
+            savePlayerStateNow();
+          }
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          if (audioPlayer.volume < 1) {
+            audioPlayer.volume = Math.min(1, audioPlayer.volume + 0.1);
+            volumeSlider.value = audioPlayer.volume;
+            saveVolume(audioPlayer.volume);
+            updateMuteIcon();
+          }
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          if (audioPlayer.volume > 0) {
+            audioPlayer.volume = Math.max(0, audioPlayer.volume - 0.1);
+            volumeSlider.value = audioPlayer.volume;
+            saveVolume(audioPlayer.volume);
+            updateMuteIcon();
+          }
+          break;
+        case 'm':
+        case 'M':
+          e.preventDefault();
+          muteBtn.click();
+          break;
+      }
+    });
+  }
+
+
+  function loadEpisodes() {
+    container.innerHTML = '<div class="status-message">📡 Loading episodes ...</div>';
+    try {
+      const data = EPISODES_DATA;
+      if (!Array.isArray(data) || data.length === 0) throw new Error('Empty episodes');
+      allEpisodes = data.map(ep => ({
+        ...ep,
+        audio_url_abs: toAbsoluteUrl(ep.audio_url)
+      })).sort((a, b) => new Date(b.pub_date) - new Date(a.pub_date));
+
+      const categories = buildCategories(allEpisodes);
+      const savedCat = getSavedCategory();
+      currentCategory = categories.includes(savedCat) ? savedCat : "ALL";
+      updateFilteredEpisodes();
+      renderCategories(categories, currentCategory);
+      renderEpisodes();
+
+      const restored = restorePlayerState();
+      if (!restored) {
+        updatePlayPauseIcon();
+      }
+    } catch (err) {
+      console.error(err);
+      container.innerHTML = `<div class="status-message">⚠️ Could not load episodes<br><small>${err.message}</small></div>`;
+    }
+  }
+
+  function attachAudioListeners() {
+    audioPlayer.addEventListener('play', () => {
+      savePlayerStateNow();
+      updatePlayPauseIcon();
+    });
+    audioPlayer.addEventListener('pause', () => {
+      savePlayerStateNow();
+      updatePlayPauseIcon();
+    });
+    audioPlayer.addEventListener('ended', () => {
+      if (currentFilteredEpisodes.length > 0) {
+        playNext();
+      } else {
+      clearStoredPlayerState();
+      currentTrackSpan.innerText = '—';
+      document.querySelectorAll('.episode-card').forEach(card => card.classList.remove('current-playing'));
+      currentTimeDisplay.textContent = "0:00";
+      remainingTimeDisplay.textContent = "-0:00";
+      if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = "0:00";
+      if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "-0:00";
+      progressFill.style.width = "0%";
+        setPlayerMessage("No more episodes", false);
+        updatePlayPauseIcon();
+      }
+    });
+    audioPlayer.addEventListener('timeupdate', () => {
+      updateTimeAndProgress();
+      throttleSave();
+    });
+    audioPlayer.addEventListener('seeked', () => {
+      updateTimeAndProgress();
+      savePlayerStateNow();
+    });
+    audioPlayer.addEventListener('loadedmetadata', () => updateTimeAndProgress());
+    audioPlayer.addEventListener('error', (e) => {
+      console.error("Audio error", e);
+      setPlayerMessage("⚠️ Audio error – cannot play file", true);
+      clearStoredPlayerState();
+      currentTrackSpan.innerText = 'Error';
+      updatePlayPauseIcon();
+      setLoadingState(false);
+    });
+    audioPlayer.addEventListener('waiting', () => setLoadingState(true));
+    audioPlayer.addEventListener('playing', () => setLoadingState(false));
+  }
+
+  const PLAYER_EXPANDED_KEY = 'playerBarExpanded';
+
+    function initPlayerToggle() {
+    const saved = localStorage.getItem(PLAYER_EXPANDED_KEY);
+    const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+    const expanded = isDesktop || saved === 'true';
+    setPlayerExpanded(expanded);
+    
+    playerToggle?.addEventListener('click', () => {
+      const next = !playerBar.classList.contains('collapsed');
+      setPlayerExpanded(next);
+    });
+    
+    window.matchMedia('(min-width: 768px)').addEventListener('change', e => {
+      if (e.matches) setPlayerExpanded(true);
+    });
+    
+    // Focus trap for expanded panel
+    playerExpanded?.addEventListener('keydown', (e) => {
+      if (!playerBar.classList.contains('collapsed') && e.key === 'Tab') {
+        const focusable = playerExpanded.querySelectorAll('button, select, input, [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+
+  function setPlayerExpanded(expanded) {
+    playerBar.classList.toggle('collapsed', !expanded);
+    playerToggle?.setAttribute('aria-expanded', expanded);
+    localStorage.setItem(PLAYER_EXPANDED_KEY, expanded);
+    
+    // Focus management
+    if (expanded) {
+      // Focus first focusable element in expanded panel
+      setTimeout(() => {
+        const firstFocusable = playerExpanded.querySelector('button, select, input, [tabindex]:not([tabindex="-1"])');
+        if (firstFocusable) firstFocusable.focus();
+      }, 0);
+    } else {
+      // Return focus to toggle button
+      playerToggle?.focus();
+    }
+  }
+
+  function init() {
+    initPlayerToggle();
+    // Update last updated timestamp
+    const lastUpdated = document.getElementById('lastUpdated');
+    if (lastUpdated) {
+      lastUpdated.textContent = new Date().toLocaleString();
+    }
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value || '';
+        updateFilteredEpisodes();
+        renderEpisodes();
+      });
+    }
+    attachAudioListeners();
+    createSeekButtons();
+    initProgressBar();
+    initVolume();
+    initSpeed();
+    initKeyboardShortcuts();
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    prevBtn.addEventListener('click', playPrevious);
+    nextBtn.addEventListener('click', playNext);
+    loadEpisodes();
+  }
+
+  init();

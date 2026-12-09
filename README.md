@@ -1,6 +1,6 @@
 # 🎧 Podcast Player
 
-A lightweight, single-file podcast player for the web. Browse and play 2,100+ episodes across categories (Full Show, 2nd Date Update, Awkward Tuesday, Phone Tap, and more) with a built-in audio player, seek controls, volume, playback speed, and resume support.
+A lightweight, single-file podcast player for the web. Browse and play 1,489 episodes across categories (Full Show, 2nd Date Update, Awkward Tuesday, Phone Tap, and more) with a built-in audio player, seek controls, volume, playback speed, and resume support.
 
 ## Features
 

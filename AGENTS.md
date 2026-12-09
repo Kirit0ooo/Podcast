@@ -51,7 +51,7 @@ A lightweight, single-file podcast player for the web. All episodes are embedded
 
 - **HTML**: Semantic elements, proper ARIA attributes for accessibility
 - **CSS**: Mobile-first, responsive with safe-area insets, BEM-like class naming
-- **JavaScript**: Vanilla ES6+, IIFE pattern, no frameworks, clear separation of concerns
+- **JavaScript**: Vanilla ES6+, plain top-level `<script>` (no IIFE/module wrapper), no frameworks, clear separation of concerns
   - Use `const`/`let` (no `var`)
   - Document functions with JSDoc comments
   - Prefer arrow functions for callbacks
@@ -62,8 +62,6 @@ A lightweight, single-file podcast player for the web. All episodes are embedded
 ```bash
 # Validate HTML
 npx html-validate index.html
-
-# Run accessibility checks (if auditable.txt exists)
 ```
 
 ## Making Changes
@@ -89,8 +87,11 @@ Use conventional commits:
 
 Follow the safe local-only workflow documented in `PI_LOCAL_COMMIT_AND_MERGE.md`. Key principles:
 
-### Autonomy
-- When you are confident in a fix, change, or feature and every check in the Testing Checklist passes, commit immediately without asking for confirmation. Confidence never waives the Safety Rules: commits stay local, nothing is pushed, and every commit is backed by real command output.
+Please ensure that you consistently branch, commit, and merge all changes. This practice is essential for maintaining a clear and organized history of your project's development, facilitating effective progress tracking.
+
+Crafting descriptive commit messages is imperative, as they provide critical context and rationale for the changes made, along with documentation for other relevant files. This approach not only enhances collaboration but also ensures that the project remains manageable and scalable as it evolves. By adhering to these guidelines, you will cultivate a healthy and productive development environment that fosters innovation and efficiency.
+
+- Commit when confident: when you are confident in a fix, change, or feature and every check in the Testing Checklist passes, commit immediately without asking for confirmation. Confidence never waives the Safety Rules: commits stay local, nothing is pushed, and every commit is backed by real command output.
 
 ### Safety Rules
 - **Local-only**: Never push, fetch, pull, or synchronize with remotes. All operations are local commits and local branch merges only.
@@ -149,7 +150,7 @@ When making changes, track which files need updates based on the change type:
 | **Episode update** | `index.html` (EPISODES_DATA array), `CHANGELOG.md` |
 | **CI/CD fix** | `.github/workflows/ci.yml`, `.github/workflows/pages.yml` |
 | **Documentation** | `README.md`, `AGENTS.md`, `CHANGELOG.md` |
-| **Config change** | `.htmlvalidate.json`, `.gitignore`, `package.json`, `Makefile` |
+| **Config change** | `.gitignore`, `package.json`, `Makefile` |
 | **Dependency update** | `package.json`, `package-lock.json`, `CHANGELOG.md` |
 
 **Always verify**: After any change, run `npx html-validate index.html` and check that no duplicate IDs or invalid HTML were introduced.

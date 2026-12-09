@@ -17,7 +17,7 @@ A lightweight, single-file podcast player for the web. Browse and play 2,100+ ep
 
 - Plain HTML, CSS, and vanilla JavaScript (no framework, no bundler).
 - Google Material Icons (CDN).
-- Hosted on [Vercel](https://vercel.com) (auto-deploys on push to `main`).
+- Hosted on [GitHub Pages](https://kirit0ooo.github.io/Podcast/) (auto-deploys on push to `main` via `.github/workflows/pages.yml`).
 
 ## Project structure
 
@@ -27,7 +27,8 @@ A lightweight, single-file podcast player for the web. Browse and play 2,100+ ep
 ├── podcast.png     # Favicon / app icon
 ├── LICENSE         # MIT
 └── .github/
-    └── dependabot.yml  # Weekly GitHub Actions dependency updates
+    ├── dependabot.yml   # Weekly GitHub Actions dependency updates
+    └── workflows/       # CI (html-validate + episode data) and Pages deploy
 ```
 
 ## Running locally

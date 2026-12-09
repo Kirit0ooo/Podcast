@@ -15,6 +15,7 @@ trim_trailing_whitespace = false
 
 [*.yml]
 indent_size = 2
+max_line_length = 120
 
 [*.{js,html}]
 max_line_length = 120

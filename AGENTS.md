@@ -74,7 +74,7 @@ npx html-validate index.html
 
 ## Deployment
 
-Deployed automatically via Vercel on push to `main` branch. Ensure `index.html` remains valid HTML5.
+Deployed automatically to GitHub Pages via `.github/workflows/pages.yml` on push to `main`. Ensure `index.html` remains valid HTML5.
 
 ## Commit Convention
 

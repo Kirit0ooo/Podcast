@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src https://podtrac.com https://traffic.omny.fm;">
   <title>Podcast Player</title>
   <link rel="icon" href="podcast.png">
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -2441,7 +2442,7 @@
       return;
     }
     playEpisode(url, title, artwork);
-  }););
+  });
 
   const SEEK_BUTTONS = [
     { offset: -180, label: '−3m', priority: 4, icon: 'replay' },

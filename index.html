@@ -1908,7 +1908,7 @@
   <footer>Tap to Play Episodes · Updated: <span id="lastUpdated"></span></footer>
 </div>
 
-<div class="player-bar" id="playerBar" role="region" aria-label="Audio player">
+<section class="player-bar" id="playerBar" aria-label="Audio player">
   <div class="player-main">
     <!-- Track info with artwork placeholder -->
     <div class="now-playing">
@@ -1932,19 +1932,19 @@
 
     <!-- Main controls -->
     <div class="control-row">
-      <button class="ctrl-btn ctrl-btn-icon" id="prevBtn" aria-label="Previous episode" title="Previous">
+      <button type="button" class="ctrl-btn ctrl-btn-icon" id="prevBtn" aria-label="Previous episode" title="Previous">
         <span class="material-icons">skip_previous</span>
       </button>
-      <button class="ctrl-btn ctrl-btn-play" id="playPauseBtn" aria-label="Play / Pause" title="Play/Pause">
+      <button type="button" class="ctrl-btn ctrl-btn-play" id="playPauseBtn" aria-label="Play / Pause" title="Play/Pause">
         <span class="material-icons" id="playPauseIcon">play_arrow</span>
       </button>
-      <button class="ctrl-btn ctrl-btn-icon" id="nextBtn" aria-label="Next episode" title="Next">
+      <button type="button" class="ctrl-btn ctrl-btn-icon" id="nextBtn" aria-label="Next episode" title="Next">
         <span class="material-icons">skip_next</span>
       </button>
     </div>
 
     <!-- Expand toggle (mobile) -->
-    <button class="player-toggle" id="playerToggle" aria-expanded="false" aria-controls="playerExpandedContent" aria-label="Expand player controls" title="More controls">
+    <button type="button" class="player-toggle" id="playerToggle" aria-expanded="false" aria-controls="playerExpandedContent" aria-label="Expand player controls" title="More controls">
       <span class="material-icons">expand_more</span>
     </button>
   </div>
@@ -1959,19 +1959,19 @@
 
       <!-- Time display -->
       <div class="time-info">
-        <span id="currentTimeDisplay" class="time-current">0:00</span>
-        <span id="remainingTimeDisplay" class="time-remaining">--:--</span>
-        <span id="durationDisplay" class="time-total">--:--</span>
+        <span id="currentTimeDisplayExpanded" class="time-current">0:00</span>
+        <span id="remainingTimeDisplayExpanded" class="time-remaining">--:--</span>
+        <span id="durationDisplayExpanded" class="time-total">--:--</span>
       </div>
 
       <!-- Volume & Speed -->
       <div class="extra-controls">
         <div class="volume-control">
-          <button id="muteBtn" aria-label="Mute / Unmute" title="Mute">
+          <button type="button" id="muteBtn" aria-label="Mute / Unmute" title="Mute">
             <span class="material-icons" id="volumeIcon">volume_up</span>
           </button>
           <div class="volume-slider-wrap">
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume" aria-orientation="horizontal" aria-orientation="horizontal">
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume" aria-orientation="horizontal">
             <div class="volume-fill" id="volumeFill"></div>
           </div>
         </div>
@@ -1989,12 +1989,12 @@
       </div>
     </div>
   </div>
+</section>
 
-  <div id="playerMessage" class="player-message" aria-live="polite"></div>
+<div id="playerMessage" class="player-message" aria-live="polite"></div>
   <audio id="audioPlayer" preload="metadata">
     <source src="" type="audio/mpeg">
   </audio>
-</div>
 
 <script>
   const categoryBar = document.getElementById('categoryBar');
@@ -2006,6 +2006,9 @@
   const currentTimeDisplay = document.getElementById('currentTimeDisplay');
   const remainingTimeDisplay = document.getElementById('remainingTimeDisplay');
   const durationDisplay = document.getElementById('durationDisplay');
+  const currentTimeDisplayExpanded = document.getElementById('currentTimeDisplayExpanded');
+  const remainingTimeDisplayExpanded = document.getElementById('remainingTimeDisplayExpanded');
+  const durationDisplayExpanded = document.getElementById('durationDisplayExpanded');
   const playerMessageDiv = document.getElementById('playerMessage');
   const playPauseBtn = document.getElementById('playPauseBtn');
   const prevBtn = document.getElementById('prevBtn');
@@ -2172,6 +2175,8 @@
     if (!audioPlayer.duration || isNaN(audioPlayer.duration)) {
       durationDisplay.textContent = "--:--";
       remainingTimeDisplay.textContent = "--:--";
+      if (durationDisplayExpanded) durationDisplayExpanded.textContent = "--:--";
+      if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "--:--";
       progressFill.style.width = "0%";
       progressBarContainer.setAttribute('aria-valuenow', 0);
       progressBarContainer.classList.add('no-audio');
@@ -2183,6 +2188,9 @@
     currentTimeDisplay.textContent = formatDurationSec(current);
     remainingTimeDisplay.textContent = formatRemainingSec(current, duration);
     durationDisplay.textContent = formatDurationSec(duration);
+    if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = formatDurationSec(current);
+    if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = formatRemainingSec(current, duration);
+    if (durationDisplayExpanded) durationDisplayExpanded.textContent = formatDurationSec(duration);
     const percent = (current / duration) * 100;
     progressFill.style.width = `${percent}%`;
     progressBarContainer.setAttribute('aria-valuenow', Math.floor(percent));
@@ -2728,12 +2736,14 @@ window.addEventListener('resize', () => {
       if (currentFilteredEpisodes.length > 0) {
         playNext();
       } else {
-        clearStoredPlayerState();
-        currentTrackSpan.innerText = '—';
-        document.querySelectorAll('.episode-card').forEach(card => card.classList.remove('current-playing'));
-        currentTimeDisplay.textContent = "0:00";
-        remainingTimeDisplay.textContent = "-0:00";
-        progressFill.style.width = "0%";
+      clearStoredPlayerState();
+      currentTrackSpan.innerText = '—';
+      document.querySelectorAll('.episode-card').forEach(card => card.classList.remove('current-playing'));
+      currentTimeDisplay.textContent = "0:00";
+      remainingTimeDisplay.textContent = "-0:00";
+      if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = "0:00";
+      if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "-0:00";
+      progressFill.style.width = "0%";
         setPlayerMessage("No more episodes", false);
         updatePlayPauseIcon();
       }

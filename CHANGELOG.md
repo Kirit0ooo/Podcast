@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pages deploy gains a post-deploy smoke check (HTTP 200 for all assets + CSP meta present)
 - Add `scripts/validate-episodes.js` (+ tests): JSON validity, schema, HTTPS host allowlist, duplicate detection
 
+### Fixed
+- CI/deploy: Node 20 -> 22 (`fs.globSync` missing broke html-validate 11 with `TypeError: fs.globSync is not a function`); `engines` now requires `^22.22.0 || >= 24.8.0`
+
 ### Added
 - AGENTS.md: Agent instructions for codebase maintenance
 - CHANGELOG.md: Version history tracking

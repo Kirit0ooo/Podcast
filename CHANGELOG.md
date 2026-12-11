@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ci.yml: echo-only `a11y` placeholder job (AGENTS.md scopes accessibility checks to `auditable.txt`, which does not exist)
 
 ### Fixed
+- Player bar redesign: desktop is now a single media row (artwork + track | wide progress | controls) with the seek/volume/speed panel inline instead of a crushed left column; mobile stacks track → progress → controls in a clean column; all functional UI text raised to ≥12px (was 9.92px, below the legibility floor) and artwork gains padding so the icon isn't flush against its border
 - pages.yml: add build step that generates `_site/` before upload (upload-pages-artifact@v3 defaults to `path: _site/` and fails when it is missing)
 - ci.yml: single `validate` job using the project-pinned `html-validate` (`npm ci` + `npx html-validate index.html`) plus the EPISODES_DATA check; removed the duplicate third-party `html5validator-action` and the duplicate `lint` job that installed an unpinned global html-validate
 - ci.yml/pages.yml: pin all actions to full commit SHAs with version comments; add `permissions: contents: read` to CI; add `contents: read` to the Pages job (job-level `permissions` replace workflow-level, so `actions/checkout` was denied) and `persist-credentials: false`

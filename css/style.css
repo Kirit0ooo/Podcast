@@ -20,6 +20,7 @@
     --crimson: #c8102e;
     --crimson-dark: #9d0c24;
     --crimson-wash: rgba(200, 16, 46, 0.08);
+    --crimson-light: #e05a5a;
     --rule: rgba(30, 27, 23, 0.16);
     --rule-strong: rgba(30, 27, 23, 0.4);
     --rule-on-dark: rgba(242, 238, 227, 0.18);
@@ -474,6 +475,13 @@
     border-radius: var(--radius);
     border: 1px solid var(--rule-on-dark);
     background: linear-gradient(135deg, #2a251d, #17140f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .track-artwork .material-icons {
+    font-size: 1.25rem;
+    color: var(--faint);
   }
   .track-info {
     display: flex;
@@ -486,7 +494,7 @@
     font-size: 0.62rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--crimson);
+    color: var(--crimson-light);
     filter: brightness(1.6);
   }
   .track-title {
@@ -513,7 +521,7 @@
   }
   .progress-bar-container:focus-visible {
     outline: 3px solid var(--crimson);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
   .progress-fill {
     position: relative;
@@ -771,9 +779,21 @@
 
   @media (max-width: 767px) {
     .player-toggle { display: inline-flex; }
-    .player-main { flex-wrap: wrap; }
-    .progress-section { flex-basis: 100%; order: 3; }
-    .control-row { margin-inline-start: auto; }
+    .player-main {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+      flex-wrap: nowrap;
+    }
+    .player-main .now-playing { flex: 0 0 auto; }
+    .player-main .progress-section { flex: 0 0 auto; width: 100%; }
+    .player-main .control-row {
+      flex: 0 0 auto;
+      width: 100%;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .player-toggle { align-self: flex-end; margin-inline-start: 0; }
   }
 }
 

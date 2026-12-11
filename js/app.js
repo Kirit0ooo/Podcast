@@ -178,6 +178,7 @@
     const percent = (current / duration) * 100;
     progressFill.style.width = `${percent}%`;
     progressBarContainer.setAttribute('aria-valuenow', Math.floor(percent));
+    progressBarContainer.setAttribute('aria-valuetext', `${formatDurationSec(current)} of ${formatDurationSec(duration)}`);
   }
 
   let messageTimeout;
@@ -250,12 +251,20 @@
     currentTrackSpan.textContent = title;
     // Update track artwork
     const trackArtwork = document.querySelector('.track-artwork');
-    if (trackArtwork && artworkUrl && /^https?:/i.test(artworkUrl)) {
-      trackArtwork.style.backgroundImage = `url(${artworkUrl})`;
-      trackArtwork.style.backgroundSize = 'cover';
-      trackArtwork.style.backgroundPosition = 'center';
-    } else if (trackArtwork) {
-      trackArtwork.style.backgroundImage = '';
+    if (trackArtwork) {
+      trackArtwork.textContent = '';
+      if (artworkUrl && /^https?:/i.test(artworkUrl)) {
+        trackArtwork.style.backgroundImage = `url(${artworkUrl})`;
+        trackArtwork.style.backgroundSize = 'cover';
+        trackArtwork.style.backgroundPosition = 'center';
+      } else {
+        trackArtwork.style.backgroundImage = '';
+        const icon = document.createElement('span');
+        icon.className = 'material-icons';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = 'music_note';
+        trackArtwork.appendChild(icon);
+      }
     }
     setPlayerMessage("Loading episode…", false);
     updateCurrentPlayingIndex();

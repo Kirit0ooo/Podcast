@@ -4,7 +4,7 @@
 const CATEGORY_RULES = [
   { pattern: /^full show/i, category: "FULL SHOW" },
   { pattern: /second date update classics/i, category: "2nd Date Classics" },
-  { pattern: /second date update update/i, category: "2nd Date Update" },
+  { pattern: /second date update update/i, category: "2nd Date UPDATE" },
   { pattern: /second date update/i, category: "2nd Date Update" },
   { pattern: /awkward tuesday/i, category: "Awkward Tuesday" },
   { pattern: /awkward thursday/i, category: "Awkward Thursday" },

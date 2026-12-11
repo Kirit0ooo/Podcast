@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `scripts/validate-episodes.js` (+ tests): JSON validity, schema, HTTPS host allowlist, duplicate detection
 
 ### Fixed
+- Deploy: `pages.yml` now ships `about.html` in `_site` (the About page was missing from the deployed site and the post-deploy smoke check); removed the legacy `static.yml` workflow (GitHub default template, unpinned actions, raced `pages.yml` in the same `pages` concurrency group)
+- Player: `app.js` no longer references a non-existent `#remainingTimeDisplay` element (dead code); empty `<source src="">` removed from the `<audio>` element
+- Player: page load no longer steals focus into the expanded player panel (restore via explicit user action); expanded-panel focus trap now only applies to the mobile drawer, not the inline desktop panel
+- index.html: skip link target corrected to `#episodesContainer` (was `#episodes`, a non-existent id); target is focusable for keyboard users
+- index.html: `lastUpdated` footer no longer flashes page-load time before `loadEpisodes()` overwrites it with the episode date
+- about page: category labels in `js/about.js` now match `js/app.js` exactly (`2nd Date UPDATE`), so About-page stats group the same way the player filters
+- Tooling: `about.html` is now HTML-validated everywhere `index.html` is (package.json, Makefile, CI, Pages workflow); Makefile `test` target now runs the full `npm test` suite instead of lint-only; Playwright spec uses configured `baseURL` instead of a hardcoded `localhost:8000`
 - CI/deploy: Node 20 -> 22 (`fs.globSync` missing broke html-validate 11 with `TypeError: fs.globSync is not a function`); `engines` now requires `^22.22.0 || >= 24.8.0`
 - Player bar: "Now playing" label now meets 4.5:1 contrast on the ink surface; artwork slot shows a music-note placeholder instead of an empty box; mobile stack is now track → progress → controls → more; seek slider exposes `aria-valuetext`
 - Accessibility: `--faint` darkened from #968c76 to #5c5546 so secondary text passes 4.5:1 on paper and card surfaces; track artwork icon uses `--paper` so it is visible on the dark artwork gradient; about page stat labels raised from 0.68rem (10.88px, below the 11px legibility floor) to 0.75rem (12px)
@@ -33,7 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - ci.yml: echo-only `a11y` placeholder job (AGENTS.md scopes accessibility checks to `auditable.txt`, which does not exist)
 
-### Fixed
 - Player bar redesign: desktop is now a single media row (artwork + track | wide progress | controls) with the seek/volume/speed panel inline instead of a crushed left column; mobile stacks track → progress → controls in a clean column; all functional UI text raised to ≥12px (was 9.92px, below the legibility floor) and artwork gains padding so the icon isn't flush against its border
 - pages.yml: add build step that generates `_site/` before upload (upload-pages-artifact@v3 defaults to `path: _site/` and fails when it is missing)
 - ci.yml: single `validate` job using the project-pinned `html-validate` (`npm ci` + `npx html-validate index.html`) plus the EPISODES_DATA check; removed the duplicate third-party `html5validator-action` and the duplicate `lint` job that installed an unpinned global html-validate
@@ -49,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial podcast player implementation
-- Embedded episode data (2,100+ episodes)
+- Embedded episode data (1,489 episodes)
 - Category filtering with horizontal bar
 - Full audio player controls (play/pause, seek, volume, speed)
 - Resume playback support via localStorage

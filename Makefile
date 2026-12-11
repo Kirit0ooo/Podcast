@@ -9,7 +9,7 @@ help:
 	@echo "  make validate   - Validate HTML with html-validate"
 	@echo "  make lint       - Run linting checks"
 	@echo "  make dev        - Start local development server"
-	@echo "  make test       - Run tests (alias for lint)"
+	@echo "  make test       - Run full test suite (validate + episode checks)"
 	@echo "  make clean      - Remove generated files"
 
 ## Install dependencies
@@ -18,7 +18,7 @@ install:
 
 ## Validate HTML
 validate:
-	npx html-validate index.html
+	npx html-validate index.html about.html
 
 ## Run linting
 lint: validate
@@ -27,8 +27,9 @@ lint: validate
 dev:
 	python3 -m http.server 8000
 
-## Run tests
-test: lint
+## Run tests (HTML validation, episode-data validation, validator unit tests)
+test:
+	npm test
 
 ## Clean generated files
 clean:

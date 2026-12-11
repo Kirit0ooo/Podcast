@@ -1,8 +1,8 @@
 # Text normalization
 * text=auto
 
-# JavaScript should be treated as binary
-*.js binary
+# JavaScript should be LF text like the rest of the source
+*.js text eol=lf
 
 # HTML should always be normalized to LF line endings
 *.html text eol=lf

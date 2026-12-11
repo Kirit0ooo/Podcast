@@ -37,7 +37,7 @@ jobs:
         run: npm ci
 
       - name: Validate HTML
-        run: npx html-validate index.html
+        run: npx html-validate index.html about.html
 
       - name: Verify episode data structure
         run: npm run check:episodes
@@ -45,15 +45,17 @@ jobs:
       - name: Build site
         run: |
           mkdir -p _site
-          cp index.html podcast.png _site/
+          cp index.html about.html podcast.png _site/
           cp -r css js _site/
 
       - name: Verify build output
         run: |
           test -f _site/index.html
+          test -f _site/about.html
           test -f _site/podcast.png
           test -f _site/css/style.css
           test -f _site/js/app.js
+          test -f _site/js/about.js
           test -f _site/js/episodes.js
 
       - name: Setup Pages
@@ -95,7 +97,8 @@ jobs:
           BASE: ${{ needs.deploy.outputs.page_url }}
         run: |
           set -eu
-          paths=" css/style.css js/app.js js/episodes.js podcast.png"
+          paths=" about.html css/style.css js/app.js js/about.js \
+                  js/episodes.js podcast.png"
           for path in "" $paths; do
             url="${BASE%/}/$path"
             code=$(curl -s -o /dev/null -w '%{http_code}' \

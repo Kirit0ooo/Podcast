@@ -26,7 +26,7 @@ jobs:
         run: npm ci
 
       - name: Validate HTML
-        run: npx html-validate index.html
+        run: npx html-validate index.html about.html
 
       - name: Validate episode data
         run: npm run check:episodes

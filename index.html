@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<a class="skip-link" href="#episodes">Skip to episodes</a>
+<a class="skip-link" href="#episodesContainer">Skip to episodes</a>
 
 <header class="masthead">
   <div class="masthead-top">
@@ -58,7 +58,7 @@
   </nav>
 
   <div class="app-container">
-    <div id="episodesContainer" class="episode-grid" aria-live="polite">
+    <div id="episodesContainer" class="episode-grid" aria-live="polite" tabindex="-1">
       <div class="status-message">Loading episodes…</div>
     </div>
     <footer class="site-footer">
@@ -153,9 +153,7 @@
 </section>
 
 <div id="playerMessage" class="player-message" role="status" aria-live="polite"></div>
-<audio id="audioPlayer" preload="metadata">
-  <source src="" type="audio/mpeg">
-</audio>
+<audio id="audioPlayer" preload="metadata"></audio>
 <script src="js/episodes.js"></script>
 <script src="js/app.js"></script>
 </body>

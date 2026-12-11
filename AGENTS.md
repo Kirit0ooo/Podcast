@@ -61,13 +61,13 @@ A lightweight static podcast player for the web. Episode data lives in `js/episo
 
 ```bash
 # Validate HTML
-npx html-validate index.html
+npx html-validate index.html about.html
 ```
 
 ## Making Changes
 
-1. **Bug fixes**: Verify the issue first, then fix the root cause in the relevant section of `index.html`
-2. **Feature additions**: Ensure they fit within the single-file philosophy; avoid adding dependencies
+1. **Bug fixes**: Verify the issue first, then fix the root cause in the relevant section of `index.html` / `about.html`
+2. **Feature additions**: Ensure they fit within the no-build-step static philosophy (one HTML page per route); avoid adding dependencies
 3. **Episode updates**: Regenerate the `EPISODES_DATA` array in `js/episodes.js` and run `npm run check:episodes`
 
 ## Deployment
@@ -126,12 +126,12 @@ Crafting descriptive commit messages is imperative, as they provide critical con
 ### Final Verification
 - `git branch --show-current`, `git rev-parse HEAD`, `git status --short --branch`
 - `git log --oneline --graph --decorate --all`
-- Run project tests: `npx html-validate index.html`
+- Run project tests: `npx html-validate index.html about.html`
 - Confirm: **No push, publish, deploy, fetch, pull, remote update, or remote merge was performed**
 
 ## Testing Checklist Before Commit
 
-- [ ] No HTML validation errors (`npx html-validate index.html`)
+- [ ] No HTML validation errors (`npx html-validate index.html about.html`)
 - [ ] All JavaScript syntax is valid (can be checked via browser console)
 - [ ] Episode data is properly formatted JSON
 - [ ] README reflects any new features
@@ -145,13 +145,13 @@ When making changes, track which files need updates based on the change type:
 
 | Change Type | Files to Review/Update |
 |-------------|------------------------|
-| **Bug fix** | `index.html` (root cause), `.github/workflows/ci.yml` (if test-related), `CHANGELOG.md` |
-| **New feature** | `index.html` (main implementation), `README.md` (docs), `CHANGELOG.md`, `.github/workflows/*.yml` (if CI/CD affected) |
+| **Bug fix** | `index.html` / `about.html` (root cause), `.github/workflows/ci.yml` (if test-related), `CHANGELOG.md` |
+| **New feature** | `index.html` / `about.html` (implementation), `README.md` (docs), `CHANGELOG.md`, `.github/workflows/*.yml` (if CI/CD affected) |
 | **Episode update** | `js/episodes.js` (EPISODES_DATA array), `CHANGELOG.md` |
 | **CI/CD fix** | `.github/workflows/ci.yml`, `.github/workflows/pages.yml` |
 | **Documentation** | `README.md`, `AGENTS.md`, `CHANGELOG.md` |
 | **Config change** | `.gitignore`, `package.json`, `Makefile` |
 | **Dependency update** | `package.json`, `package-lock.json`, `CHANGELOG.md` |
 
-**Always verify**: After any change, run `npx html-validate index.html` and check that no duplicate IDs or invalid HTML were introduced.
+**Always verify**: After any change, run `npx html-validate index.html about.html` and check that no duplicate IDs or invalid HTML were introduced.
 

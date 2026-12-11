@@ -4,7 +4,6 @@
   const progressFill = document.getElementById('progressFill');
   const progressBarContainer = document.getElementById('progressBarContainer');
   const currentTimeDisplay = document.getElementById('currentTimeDisplay');
-  const remainingTimeDisplay = document.getElementById('remainingTimeDisplay');
   const durationDisplay = document.getElementById('durationDisplay');
   const currentTimeDisplayExpanded = document.getElementById('currentTimeDisplayExpanded');
   const remainingTimeDisplayExpanded = document.getElementById('remainingTimeDisplayExpanded');
@@ -158,7 +157,6 @@
   function updateTimeAndProgress() {
     if (!audioPlayer.duration || Number.isNaN(audioPlayer.duration)) {
       durationDisplay.textContent = "--:--";
-      if (remainingTimeDisplay) remainingTimeDisplay.textContent = "--:--";
       if (durationDisplayExpanded) durationDisplayExpanded.textContent = "--:--";
       if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "--:--";
       progressFill.style.width = "0%";
@@ -170,7 +168,6 @@
     const current = audioPlayer.currentTime;
     const duration = audioPlayer.duration;
     currentTimeDisplay.textContent = formatDurationSec(current);
-    if (remainingTimeDisplay) remainingTimeDisplay.textContent = formatRemainingSec(current, duration);
     durationDisplay.textContent = formatDurationSec(duration);
     if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = formatDurationSec(current);
     if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = formatRemainingSec(current, duration);
@@ -527,7 +524,9 @@ let seekResizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(seekResizeTimer);
   seekResizeTimer = setTimeout(createSeekButtons, 150);
-});function initProgressBar() {
+});
+
+function initProgressBar() {
     progressBarContainer.addEventListener('click', (e) => {
       if (!audioPlayer.duration || Number.isNaN(audioPlayer.duration)) return;
       const rect = progressBarContainer.getBoundingClientRect();
@@ -807,7 +806,6 @@ window.addEventListener('resize', () => {
       currentTrackSpan.textContent = '—';
       for (const card of document.querySelectorAll('.episode-card')) card.classList.remove('current-playing');
       currentTimeDisplay.textContent = "0:00";
-      if (remainingTimeDisplay) remainingTimeDisplay.textContent = "-0:00";
       if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = "0:00";
       if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "-0:00";
       progressFill.style.width = "0%";
@@ -842,7 +840,7 @@ window.addEventListener('resize', () => {
     const saved = localStorage.getItem(PLAYER_EXPANDED_KEY);
     const isDesktop = window.matchMedia('(min-width: 768px)').matches;
     const expanded = isDesktop || saved === 'true';
-    setPlayerExpanded(expanded);
+    setPlayerExpanded(expanded, false);
     
     playerToggle?.addEventListener('click', () => {
       const next = !playerBar.classList.contains('collapsed');
@@ -850,12 +848,14 @@ window.addEventListener('resize', () => {
     });
     
     window.matchMedia('(min-width: 768px)').addEventListener('change', e => {
-      if (e.matches) setPlayerExpanded(true);
+      if (e.matches) setPlayerExpanded(true, false);
     });
     
     // Focus trap for expanded panel
     playerExpanded?.addEventListener('keydown', (e) => {
-      if (!playerBar.classList.contains('collapsed') && e.key === 'Tab') {
+      // Trap focus only in the mobile drawer; on desktop the panel is inline.
+      const isMobileDrawer = window.matchMedia('(max-width: 767px)').matches;
+      if (isMobileDrawer && !playerBar.classList.contains('collapsed') && e.key === 'Tab') {
         const focusable = playerExpanded.querySelectorAll('button, select, input, [tabindex]:not([tabindex="-1"])');
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -870,10 +870,11 @@ window.addEventListener('resize', () => {
     });
   }
 
-  function setPlayerExpanded(expanded) {
+  function setPlayerExpanded(expanded, moveFocus = true) {
     playerBar.classList.toggle('collapsed', !expanded);
     playerToggle?.setAttribute('aria-expanded', expanded);
     localStorage.setItem(PLAYER_EXPANDED_KEY, expanded);
+    if (!moveFocus) return;
     
     // Focus management
     if (expanded) {
@@ -890,11 +891,6 @@ window.addEventListener('resize', () => {
 
   function init() {
     initPlayerToggle();
-    // Update last updated timestamp
-    const lastUpdated = document.getElementById('lastUpdated');
-    if (lastUpdated) {
-      lastUpdated.textContent = new Date().toLocaleString();
-    }
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {

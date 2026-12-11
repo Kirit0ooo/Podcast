@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-const BASE = 'http://localhost:8000';
-
 test('index.html renders core player elements', async ({ page }) => {
   const errors = [];
   page.on('console', (msg) => {
@@ -9,7 +7,7 @@ test('index.html renders core player elements', async ({ page }) => {
   });
   page.on('pageerror', (e) => errors.push(e.message));
 
-  await page.goto(`${BASE}/index.html`, { waitUntil: 'networkidle' });
+  await page.goto('/index.html', { waitUntil: 'networkidle' });
 
   await expect(page.locator('#episodesContainer')).toBeVisible();
   await expect(page.locator('#playerBar')).toBeVisible();
@@ -31,7 +29,7 @@ test('about.html renders stats and segments', async ({ page }) => {
   });
   page.on('pageerror', (e) => errors.push(e.message));
 
-  await page.goto(`${BASE}/about.html`, { waitUntil: 'networkidle' });
+  await page.goto('/about.html', { waitUntil: 'networkidle' });
 
   await expect(page.locator('#about-content')).toBeVisible();
   await expect(page.locator('#statEpisodes')).toBeVisible();

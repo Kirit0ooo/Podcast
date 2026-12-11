@@ -6,7 +6,7 @@ A lightweight static podcast player for the web. Browse and play 1,489 episodes 
 
 - **Self-contained** — all episode data ships in the repo (`js/episodes.js`); no backend or external data source required.
 - **Category filtering** — episodes are auto-categorized from their titles via keyword rules, with a horizontal category bar.
-- **Full audio player** — play/pause, previous/next, seek (±1/2/3 min), progress bar, volume + mute, playback speed (0.5×–2×).
+- **Full audio player** — play/pause, previous/next, seek (±30s to ±3 min), progress bar, volume + mute, playback speed (0.5×–2×).
 - **Resume playback** — remembers the last played episode, position, volume, speed, and selected category in `localStorage`.
 - **Keyboard shortcuts** — Space (play/pause), ←/→ (±15s), ↑/↓ (volume), M (mute).
 - **Responsive** — optimized for mobile and desktop, with safe-area and small-screen layouts.
@@ -24,11 +24,15 @@ A lightweight static podcast player for the web. Browse and play 1,489 episodes 
 
 ```
 .
-├── index.html       # HTML shell + Content-Security-Policy meta
+├── index.html       # Player page: HTML shell + Content-Security-Policy meta
+├── about.html       # About-the-show page (stats + segments, derived from the data)
 ├── css/style.css    # All styles
-├── js/app.js        # Application logic
+├── js/app.js        # Player page logic
+├── js/about.js      # About page logic
 ├── js/episodes.js   # EPISODES_DATA (1,489 episodes, loaded as a classic script)
 ├── scripts/         # Episode-data validator + tests (node, no dependencies)
+├── tests/           # Playwright render smoke tests
+├── playwright.config.js
 ├── podcast.png      # Favicon / app icon
 ├── LICENSE          # MIT
 └── .github/

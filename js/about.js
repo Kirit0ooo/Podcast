@@ -1,31 +1,6 @@
 // About page: computes show stats from EPISODES_DATA (loaded before this script).
-// Keep CATEGORY_RULES in sync with js/app.js.
-
-const CATEGORY_RULES = [
-  { pattern: /^full show/i, category: "FULL SHOW" },
-  { pattern: /second date update classics/i, category: "2nd Date Classics" },
-  { pattern: /second date update update/i, category: "2nd Date UPDATE" },
-  { pattern: /second date update/i, category: "2nd Date Update" },
-  { pattern: /awkward tuesday/i, category: "Awkward Tuesday" },
-  { pattern: /awkward thursday/i, category: "Awkward Thursday" },
-  { pattern: /textual healing/i, category: "Textual Healing" },
-  { pattern: /closure call/i, category: "Closure Call" },
-  { pattern: /blind love is\?/i, category: "Blind Love Is?" },
-  { pattern: /say yes to the ex/i, category: "Say Yes To The Ex" },
-  { pattern: /phone tap/i, category: "Phone Tap" },
-  { pattern: /brooke breaks you up/i, category: "Brooke Breaks You Up" },
-  { pattern: /alexis asks you out/i, category: "Alexis Asks You Out" },
-  { pattern: /loser lines/i, category: "Loser Line" }
-];
-
-function getCategory(title) {
-  for (const rule of CATEGORY_RULES) {
-    if (rule.pattern.test(title)) {
-      return rule.category;
-    }
-  }
-  return "Other Segments";
-}
+// Category rules come from js/categories.js (loaded before this script).
+const { getCategoryInfo } = window.CategoryRules;
 
 function formatLongDate(dateStr) {
   if (!dateStr) {
@@ -56,7 +31,7 @@ function renderStats() {
 
   const counts = new Map();
   for (const ep of data) {
-    const cat = getCategory(ep.title || "");
+    const cat = getCategoryInfo(ep.title || "").name;
     counts.set(cat, (counts.get(cat) || 0) + 1);
   }
   const segments = [...counts.entries()].sort((a, b) => b[1] - a[1]);

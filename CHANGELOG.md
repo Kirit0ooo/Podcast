@@ -19,6 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `scripts/validate-episodes.js` (+ tests): JSON validity, schema, HTTPS host allowlist, duplicate detection
 
 ### Fixed
+- Player: `localStorage` access now goes through guarded helpers; a corrupt saved volume (e.g. `podcastVolume=abc`, which threw `IndexSizeError` inside `initVolume` and aborted app startup) can no longer blank the episode list; saved volumes are clamped to [0, 1] and restored playback speed is only applied when it maps to a known option
+- Player: progress-bar keyboard handler now stops propagation so an arrow key no longer double-seeks (5% via the slider + 15 s via the document-level shortcut)
+- Player: clearing the loading spinner after `canplaythrough` no longer overwrites the card icon with `play_circle` while the episode is playing (it re-syncs via `highlightPlayingCard()`)
+- Player: "Auto-playing next episode" message now only appears when advancing after an episode ends, not on manual next; stopped playback at the end of the list resets `currentPlayingIndex`
+- Player: `localStorage` restore validates the stored URL scheme (`http(s)` only) and shares one resume code path (`applyResume`) for the `loadedmetadata` listener and the already-loaded `readyState >= 1` case
+- Player: artwork URLs are only applied to `background-image` when they are plain https without quote/paren characters, and the `url(...)` token is quoted
+- Player: search input is debounced (150 ms) so typing doesn't re-render 1,489 cards per keystroke
+- Player: `aria-expanded` on the expand toggle is set from a boolean as a proper "true"/"false" string; page state is also saved on `pagehide`
+- Accessibility: the episode grid no longer has `aria-live="polite"` (re-rendering 1,489 cards on each keystroke flooded screen readers); a visually hidden `role="status"` element now announces "Showing N of M episodes"
+- Deploy: `pages.yml` now verifies `_site/js/categories.js` in both the build check and the post-deploy smoke check
 - Deploy: `pages.yml` now ships `about.html` in `_site` (the About page was missing from the deployed site and the post-deploy smoke check); removed the legacy `static.yml` workflow (GitHub default template, unpinned actions, raced `pages.yml` in the same `pages` concurrency group)
 - Player: `app.js` no longer references a non-existent `#remainingTimeDisplay` element (dead code); empty `<source src="">` removed from the `<audio>` element
 - Player: page load no longer steals focus into the expanded player panel (restore via explicit user action); expanded-panel focus trap now only applies to the mobile drawer, not the inline desktop panel
@@ -48,8 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README.md/AGENTS.md: deployment target corrected from Vercel to GitHub Pages
 - .editorconfig: `max_line_length = 120` for `[*.yml]` (matches `[*.{js,html}]`) so SHA-pinned action lines fit
 
+### Added
+- `js/categories.js`: segment category rules extracted from `js/app.js` / `js/about.js` into one shared module (eliminates the copy that had to be kept in sync by hand)
+
 ### Changed
-- None
+- Startup state restore now validates the expanded-panel toggle the same guarded way as the rest of `localStorage`
 
 ## [1.0.0] - Initial Release
 

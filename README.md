@@ -27,6 +27,7 @@ A lightweight static podcast player for the web. Browse and play 1,489 episodes 
 ├── index.html       # Player page: HTML shell + Content-Security-Policy meta
 ├── about.html       # About-the-show page (stats + segments, derived from the data)
 ├── css/style.css    # All styles
+├── js/categories.js # Shared segment-category rules (used by app.js and about.js)
 ├── js/app.js        # Player page logic
 ├── js/about.js      # About page logic
 ├── js/episodes.js   # EPISODES_DATA (1,489 episodes, loaded as a classic script)

@@ -22,6 +22,8 @@
   const playerBar = document.getElementById('playerBar');
   const playerExpanded = document.getElementById('playerExpandedContent');
 
+  const { CATEGORY_RULES, getCategoryInfo } = window.CategoryRules;
+
   let allEpisodes = [];
   let currentCategory = "ALL";
   let currentFilteredEpisodes = [];
@@ -32,6 +34,33 @@
   const STORAGE_PLAYER = 'podcastPlayerState';
   const STORAGE_CATEGORY = 'podcastSelectedCategory';
   const STORAGE_VOLUME = 'podcastVolume';
+  const STORAGE_SPEED = 'podcastSpeed';
+  const STORAGE_EXPANDED = 'playerBarExpanded';
+
+  // localStorage throws in private mode / disabled-storage contexts; all access goes through these.
+  function storageGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      /* storage unavailable — playback still works, state just won't persist */
+    }
+  }
+
+  function storageRemove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
 
   function clampPlaybackRate(rate) {
     // Browsers reject out-of-range playbackRate values; keep within spec bounds.
@@ -76,41 +105,10 @@
     } catch { return ""; }
   }
 
-  const CATEGORY_RULES = [
-    { pattern: /^full show/i, category: "FULL SHOW", icon: "podcasts" },
-    { pattern: /second date update classics/i, category: "2nd Date Classics", icon: "history" },
-    { pattern: /second date update update/i, category: "2nd Date UPDATE", icon: "update" },
-    { pattern: /second date update/i, category: "2nd Date Update", icon: "favorite" },
-    { pattern: /awkward tuesday/i, category: "Awkward Tuesday", icon: "sentiment_very_dissatisfied" },
-    { pattern: /awkward thursday/i, category: "Awkward Thursday", icon: "sentiment_very_dissatisfied" },
-    { pattern: /textual healing/i, category: "Textual Healing", icon: "chat" },
-    { pattern: /closure call/i, category: "Closure Call", icon: "call" },
-    { pattern: /blind love is\?/i, category: "Blind Love Is?", icon: "visibility" },
-    { pattern: /say yes to the ex/i, category: "Say Yes To The Ex", icon: "heart_broken" },
-    { pattern: /phone tap/i, category: "Phone Tap", icon: "phone" },
-    { pattern: /brooke breaks you up/i, category: "Brooke Breaks You Up", icon: "person_remove" },
-    { pattern: /alexis asks you out/i, category: "Alexis Asks You Out", icon: "person_add" },
-    { pattern: /loser lines/i, category: "Loser Line", icon: "trending_down" }
-  ];
-
-  function getCategoryInfo(title) {
-    const lowerTitle = title.toLowerCase();
-    for (const rule of CATEGORY_RULES) {
-      if (rule.pattern.test(lowerTitle)) {
-        return { name: rule.category, icon: rule.icon };
-      }
-    }
-    return { name: "Other Segments", icon: "music_note" };
-  }
-
-  function getCategoryFromTitle(title) {
-    return getCategoryInfo(title).name;
-  }
-
   function buildCategories(episodes) {
     const cats = new Set();
     cats.add("ALL");
-    for (const ep of episodes) cats.add(getCategoryFromTitle(ep.title));
+    for (const ep of episodes) cats.add(getCategoryInfo(ep.title).name);
     return Array.from(cats);
   }
 
@@ -122,7 +120,7 @@
       currentTime: audioPlayer.currentTime || 0,
       isPlaying: !audioPlayer.paused && !audioPlayer.ended
     };
-    localStorage.setItem(STORAGE_PLAYER, JSON.stringify(state));
+    storageSet(STORAGE_PLAYER, JSON.stringify(state));
   }
 
   function throttleSave() {
@@ -134,24 +132,26 @@
   }
 
   function clearStoredPlayerState() {
-    localStorage.removeItem(STORAGE_PLAYER);
+    storageRemove(STORAGE_PLAYER);
   }
 
   function saveSelectedCategory(category) {
-    localStorage.setItem(STORAGE_CATEGORY, category);
+    storageSet(STORAGE_CATEGORY, category);
   }
 
   function getSavedCategory() {
-    return localStorage.getItem(STORAGE_CATEGORY) || "ALL";
+    return storageGet(STORAGE_CATEGORY) || "ALL";
   }
 
   function saveVolume(volume) {
-    localStorage.setItem(STORAGE_VOLUME, volume);
+    storageSet(STORAGE_VOLUME, String(volume));
   }
 
   function getSavedVolume() {
-    const vol = localStorage.getItem(STORAGE_VOLUME);
-    return vol === null ? 1 : parseFloat(vol);
+    const vol = parseFloat(storageGet(STORAGE_VOLUME));
+    // Out-of-range or corrupt values (e.g. "abc" -> NaN) would throw on assignment; clamp to [0, 1].
+    if (!Number.isFinite(vol)) return 1;
+    return Math.min(1, Math.max(0, vol));
   }
 
   function updateTimeAndProgress() {
@@ -200,8 +200,7 @@
         if (icon) icon.textContent = 'autorenew';
       } else {
         playButton.classList.remove('loading');
-        const icon = playButton.querySelector('.material-icons');
-        if (icon) icon.textContent = 'play_circle';
+        highlightPlayingCard();
       }
     }
   }
@@ -211,7 +210,7 @@
     if (currentCategory === "ALL") {
       base = [...allEpisodes];
     } else {
-      base = allEpisodes.filter(ep => getCategoryFromTitle(ep.title) === currentCategory);
+      base = allEpisodes.filter(ep => getCategoryInfo(ep.title).name === currentCategory);
     }
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
@@ -250,8 +249,8 @@
     const trackArtwork = document.querySelector('.track-artwork');
     if (trackArtwork) {
       trackArtwork.textContent = '';
-      if (artworkUrl && /^https?:/i.test(artworkUrl)) {
-        trackArtwork.style.backgroundImage = `url(${artworkUrl})`;
+      if (artworkUrl && /^https:\/\//i.test(artworkUrl) && !/["'()\\]/.test(artworkUrl)) {
+        trackArtwork.style.backgroundImage = `url("${artworkUrl}")`;
         trackArtwork.style.backgroundSize = 'cover';
         trackArtwork.style.backgroundPosition = 'center';
       } else {
@@ -316,7 +315,6 @@
     const ep = currentFilteredEpisodes[newIndex];
     if (ep) {
       playEpisode(ep.audio_url_abs, ep.title);
-      setPlayerMessage("Auto-playing next episode", false);
     }
   }
 
@@ -397,9 +395,17 @@
     };
   }
 
+  // Screen-reader-only announcement of the current result count (see #resultsStatus).
+  const resultsStatus = document.getElementById('resultsStatus');
+  function announceResults(count, total) {
+    if (!resultsStatus) return;
+    resultsStatus.textContent = `Showing ${count} of ${total} episodes`;
+  }
+
   function renderEpisodes() {
     updateFilteredEpisodes();
     const filtered = currentFilteredEpisodes;
+    announceResults(filtered.length, allEpisodes.length);
     container.innerHTML = '';
     if (filtered.length === 0) {
       const empty = document.createElement('div');
@@ -560,18 +566,35 @@ function initProgressBar() {
         default:
           return;
       }
+      e.stopPropagation();
       audioPlayer.currentTime = (percent / 100) * audioPlayer.duration;
       updateTimeAndProgress();
       savePlayerStateNow();
     });
   }
 
+  function applyResume(state, resumeAt) {
+    audioPlayer.currentTime = Number.isFinite(audioPlayer.duration)
+      ? Math.min(resumeAt, audioPlayer.duration)
+      : resumeAt;
+    if (state.isPlaying === true) {
+      audioPlayer.play().catch(err => {
+        console.warn("Autoplay blocked:", err);
+        setPlayerMessage("▶️ Tap play to resume episode", false);
+      });
+    }
+    updatePlayPauseIcon();
+    updateTimeAndProgress();
+    updateCurrentPlayingIndex();
+    highlightPlayingCard();
+  }
+
   function restorePlayerState() {
-    const saved = localStorage.getItem(STORAGE_PLAYER);
+    const saved = storageGet(STORAGE_PLAYER);
     if (!saved) return false;
     try {
       const state = JSON.parse(saved);
-      const urlOk = state && typeof state.url === 'string' && state.url !== '';
+      const urlOk = state && typeof state.url === 'string' && /^https?:\/\//i.test(state.url);
       const titleOk = state && typeof state.title === 'string';
       const time = state ? Number(state.currentTime) : NaN;
       if (urlOk && titleOk) {
@@ -583,26 +606,11 @@ function initProgressBar() {
         const resumeAt = Number.isFinite(time) && time > 0 ? time : 0;
         audioPlayer.src = state.url;
         currentTrackSpan.textContent = state.title;
-        const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
-        if (Number.isFinite(savedSpeed)) audioPlayer.playbackRate = clampPlaybackRate(savedSpeed);
-        audioPlayer.addEventListener('loadedmetadata', () => {
-          audioPlayer.currentTime = Number.isFinite(audioPlayer.duration)
-            ? Math.min(resumeAt, audioPlayer.duration)
-            : resumeAt;
-          if (state.isPlaying === true) {
-            audioPlayer.play().catch(err => {
-              console.warn("Autoplay blocked:", err);
-              setPlayerMessage("▶️ Tap play to resume episode", false);
-            });
-          }
-          updatePlayPauseIcon();
-          updateTimeAndProgress();
-          updateCurrentPlayingIndex();
-          highlightPlayingCard();
-        }, { once: true });
+        applyStoredSpeed();
         if (audioPlayer.readyState >= 1) {
-          audioPlayer.currentTime = resumeAt;
-          if (state.isPlaying === true) audioPlayer.play().catch(()=>{});
+          applyResume(state, resumeAt);
+        } else {
+          audioPlayer.addEventListener('loadedmetadata', () => applyResume(state, resumeAt), { once: true });
         }
         return true;
       }
@@ -679,12 +687,21 @@ function initProgressBar() {
   function updateMuteIcon() {
     muteBtn.querySelector('.material-icons').textContent = audioPlayer.volume === 0 ? 'volume_off' : 'volume_up';
   }
+  function applyStoredSpeed() {
+    const savedSpeed = parseFloat(storageGet(STORAGE_SPEED));
+    if (!Number.isFinite(savedSpeed)) return;
+    const rate = clampPlaybackRate(savedSpeed);
+    audioPlayer.playbackRate = rate;
+    if ([...speedSelect.options].some(o => o.value === String(rate))) {
+      speedSelect.value = String(rate);
+    }
+  }
+
   function initSpeed() {
-    const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
-    if (Number.isFinite(savedSpeed)) { audioPlayer.playbackRate = clampPlaybackRate(savedSpeed); speedSelect.value = String(clampPlaybackRate(savedSpeed)); }
+    applyStoredSpeed();
     speedSelect.addEventListener('change', () => {
       audioPlayer.playbackRate = parseFloat(speedSelect.value);
-      localStorage.setItem('podcastSpeed', speedSelect.value);
+      storageSet(STORAGE_SPEED, speedSelect.value);
     });
     audioPlayer.addEventListener('ratechange', () => {
       speedSelect.value = audioPlayer.playbackRate;
@@ -801,6 +818,7 @@ function initProgressBar() {
     audioPlayer.addEventListener('ended', () => {
       if (currentFilteredEpisodes.length > 0) {
         playNext();
+        setPlayerMessage("Auto-playing next episode", false);
       } else {
       clearStoredPlayerState();
       currentTrackSpan.textContent = '—';
@@ -811,6 +829,7 @@ function initProgressBar() {
       progressFill.style.width = "0%";
         setPlayerMessage("No more episodes", false);
         updatePlayPauseIcon();
+        currentPlayingIndex = -1;
       }
     });
     audioPlayer.addEventListener('timeupdate', () => {
@@ -834,10 +853,8 @@ function initProgressBar() {
     audioPlayer.addEventListener('playing', () => setLoadingState(false));
   }
 
-  const PLAYER_EXPANDED_KEY = 'playerBarExpanded';
-
     function initPlayerToggle() {
-    const saved = localStorage.getItem(PLAYER_EXPANDED_KEY);
+    const saved = storageGet(STORAGE_EXPANDED);
     const isDesktop = window.matchMedia('(min-width: 768px)').matches;
     const expanded = isDesktop || saved === 'true';
     setPlayerExpanded(expanded, false);
@@ -872,8 +889,8 @@ function initProgressBar() {
 
   function setPlayerExpanded(expanded, moveFocus = true) {
     playerBar.classList.toggle('collapsed', !expanded);
-    playerToggle?.setAttribute('aria-expanded', expanded);
-    localStorage.setItem(PLAYER_EXPANDED_KEY, expanded);
+    playerToggle?.setAttribute('aria-expanded', String(expanded));
+    storageSet(STORAGE_EXPANDED, String(expanded));
     if (!moveFocus) return;
     
     // Focus management
@@ -893,10 +910,14 @@ function initProgressBar() {
     initPlayerToggle();
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
+      let searchDebounce;
       searchInput.addEventListener('input', (e) => {
         searchQuery = e.target.value || '';
-        updateFilteredEpisodes();
-        renderEpisodes();
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          updateFilteredEpisodes();
+          renderEpisodes();
+        }, 150);
       });
     }
     attachAudioListeners();
@@ -921,6 +942,7 @@ function initProgressBar() {
         updatePlayPauseIcon();
       });
     }
+    window.addEventListener('pagehide', () => savePlayerStateNow());
     loadEpisodes();
   }
 

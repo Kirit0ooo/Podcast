@@ -232,6 +232,11 @@
   }
 
   function playEpisode(url, title, artworkUrl = '') {
+    if (!/^https?:/i.test(url)) {
+      setPlayerMessage("Cannot play this episode — invalid source", true);
+      setLoadingState(false);
+      return;
+    }
     if (audioPlayer.src === url && !audioPlayer.paused) return;
     clearStoredPlayerState();
     audioPlayer.src = url;
@@ -245,7 +250,7 @@
     currentTrackSpan.textContent = title;
     // Update track artwork
     const trackArtwork = document.querySelector('.track-artwork');
-    if (trackArtwork && artworkUrl) {
+    if (trackArtwork && artworkUrl && /^https?:/i.test(artworkUrl)) {
       trackArtwork.style.backgroundImage = `url(${artworkUrl})`;
       trackArtwork.style.backgroundSize = 'cover';
       trackArtwork.style.backgroundPosition = 'center';

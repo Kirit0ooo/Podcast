@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Fix broken deployment: `pages.yml` now ships `css/` and `js/` in `_site` (the live site returned 404 for both after the monolith split) and runs HTML validation plus episode-data validation before building
+- Extract inline `EPISODES_DATA` into `js/episodes.js`; CSP now uses `script-src 'self'` (no `'unsafe-inline'`), plus `base-uri 'none'`, `object-src 'none'`, `form-action 'none'`, `upgrade-insecure-requests`; `style-src` drops `'unsafe-inline'`
+- Remove podtrac.com tracking redirect from all 1,489 episode audio URLs; stream directly from `traffic.omny.fm` (CSP `media-src` updated; a third-party redirect to `*.tritondigital.com` was verified and allowed)
+- Replace remaining `innerHTML` rendering of dynamic content with DOM APIs; drop now-unused escaping helpers' reliance on string interpolation
+- Harden `localStorage` restore: type/range checks on position, playback-rate clamping to `[0.0625, 16]`, clamp to media duration on `loadedmetadata`
+- `SECURITY.md`: route reports to GitHub private vulnerability reporting instead of public issues; document security model and accepted risks
+- CI runs `npm audit --audit-level=high` on every push/PR
+- Pages deploy gains a post-deploy smoke check (HTTP 200 for all assets + CSP meta present)
+- Add `scripts/validate-episodes.js` (+ tests): JSON validity, schema, HTTPS host allowlist, duplicate detection
+
 ### Added
 - AGENTS.md: Agent instructions for codebase maintenance
 - CHANGELOG.md: Version history tracking

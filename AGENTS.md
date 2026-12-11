@@ -45,7 +45,7 @@ Calm, direct, and professional. Be confident where the evidence supports it and 
 
 ## Project Overview
 
-A lightweight, single-file podcast player for the web. All episodes are embedded in `index.html` with no backend or build step required.
+A lightweight static podcast player for the web. Episode data lives in `js/episodes.js` with no backend or build step required.
 
 ## Code Style & Conventions
 
@@ -68,7 +68,7 @@ npx html-validate index.html
 
 1. **Bug fixes**: Verify the issue first, then fix the root cause in the relevant section of `index.html`
 2. **Feature additions**: Ensure they fit within the single-file philosophy; avoid adding dependencies
-3. **Episode updates**: Regenerate the `EPISODES_DATA` array in `index.html`
+3. **Episode updates**: Regenerate the `EPISODES_DATA` array in `js/episodes.js` and run `npm run check:episodes`
 
 ## Deployment
 
@@ -147,7 +147,7 @@ When making changes, track which files need updates based on the change type:
 |-------------|------------------------|
 | **Bug fix** | `index.html` (root cause), `.github/workflows/ci.yml` (if test-related), `CHANGELOG.md` |
 | **New feature** | `index.html` (main implementation), `README.md` (docs), `CHANGELOG.md`, `.github/workflows/*.yml` (if CI/CD affected) |
-| **Episode update** | `index.html` (EPISODES_DATA array), `CHANGELOG.md` |
+| **Episode update** | `js/episodes.js` (EPISODES_DATA array), `CHANGELOG.md` |
 | **CI/CD fix** | `.github/workflows/ci.yml`, `.github/workflows/pages.yml` |
 | **Documentation** | `README.md`, `AGENTS.md`, `CHANGELOG.md` |
 | **Config change** | `.gitignore`, `package.json`, `Makefile` |

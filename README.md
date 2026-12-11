@@ -1,10 +1,10 @@
 # 🎧 Podcast Player
 
-A lightweight, single-file podcast player for the web. Browse and play 1,489 episodes across categories (Full Show, 2nd Date Update, Awkward Tuesday, Phone Tap, and more) with a built-in audio player, seek controls, volume, playback speed, and resume support.
+A lightweight static podcast player for the web. Browse and play 1,489 episodes across categories (Full Show, 2nd Date Update, Awkward Tuesday, Phone Tap, and more) with a built-in audio player, seek controls, volume, playback speed, and resume support.
 
 ## Features
 
-- **Self-contained** — all episode data is embedded directly in `index.html`; no external data file or backend required.
+- **Self-contained** — all episode data ships in the repo (`js/episodes.js`); no backend or external data source required.
 - **Category filtering** — episodes are auto-categorized from their titles via keyword rules, with a horizontal category bar.
 - **Full audio player** — play/pause, previous/next, seek (±1/2/3 min), progress bar, volume + mute, playback speed (0.5×–2×).
 - **Resume playback** — remembers the last played episode, position, volume, speed, and selected category in `localStorage`.
@@ -16,6 +16,7 @@ A lightweight, single-file podcast player for the web. Browse and play 1,489 epi
 ## Tech stack
 
 - Plain HTML, CSS, and vanilla JavaScript (no framework, no bundler).
+- Defense-in-depth CSP (`script-src 'self'`, no inline scripts), no runtime dependencies, all actions pinned to SHAs in CI.
 - Google Material Icons (CDN).
 - Hosted on [GitHub Pages](https://kirit0ooo.github.io/Podcast/) (auto-deploys on push to `main` via `.github/workflows/pages.yml`).
 
@@ -23,14 +24,16 @@ A lightweight, single-file podcast player for the web. Browse and play 1,489 epi
 
 ```
 .
-├── index.html      # HTML structure + embedded EPISODES_DATA (1,489 episodes)
-├── css/style.css   # All styles (extracted from index.html)
-├── js/app.js       # All application logic (extracted from index.html)
-├── podcast.png     # Favicon / app icon
-├── LICENSE         # MIT
+├── index.html       # HTML shell + Content-Security-Policy meta
+├── css/style.css    # All styles
+├── js/app.js        # Application logic
+├── js/episodes.js   # EPISODES_DATA (1,489 episodes, loaded as a classic script)
+├── scripts/         # Episode-data validator + tests (node, no dependencies)
+├── podcast.png      # Favicon / app icon
+├── LICENSE          # MIT
 └── .github/
     ├── dependabot.yml   # Weekly GitHub Actions dependency updates
-    └── workflows/       # CI (html-validate + episode data) and Pages deploy
+    └── workflows/       # CI (validate + audit) and Pages deploy with post-deploy smoke check
 ```
 
 ## Running locally
@@ -48,14 +51,14 @@ python3 -m http.server 8000
 
 ## How it works
 
-1. Episode metadata (title, audio URL, publish date, duration) is stored as an embedded `EPISODES_DATA` array in `index.html`.
+1. Episode metadata (title, audio URL, publish date, duration) is stored in `js/episodes.js` as `EPISODES_DATA`.
 2. On load, episodes are sorted by `pub_date` (newest first) and grouped into categories derived from title patterns.
 3. The player uses a single `<audio>` element; selecting an episode sets its `src` and starts playback.
 4. Player state (current track, position, volume, speed, category) is persisted to `localStorage` and restored on reload.
 
 ## Updating episodes
 
-To refresh the episode list, regenerate the `EPISODES_DATA` array in `index.html` from your source data (each entry needs `title`, `audio_url`, `pub_date`, `duration`) and redeploy. The app requires no other changes.
+To refresh the episode list, regenerate the `EPISODES_DATA` array in `js/episodes.js` from your source data (each entry needs `title`, `audio_url`, `pub_date`, `duration`). Run `npm run check:episodes` to validate it, then redeploy. Audio URLs must point at `https://traffic.omny.fm/` (the validator enforces this allowlist).
 
 ## License
 

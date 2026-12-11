@@ -1,13 +1,14 @@
 {
   "name": "podcast-player",
   "version": "1.0.0",
-  "description": "A lightweight, single-file podcast player for the web",
-  "main": "index.html",
+  "description": "A lightweight static podcast player for the web",
   "scripts": {
     "validate": "html-validate index.html",
+    "check:episodes": "node scripts/validate-episodes.js",
     "lint": "npm run validate",
     "dev": "python3 -m http.server 8000",
-    "test": "npm run lint && node scripts/validate-inline-js.test.js"
+    "test": "npm run lint && npm run check:episodes && node scripts/validate-episodes.test.js",
+    "audit": "npm audit --audit-level=high"
   },
   "keywords": [
     "podcast",
@@ -18,7 +19,7 @@
   "author": "Kirit0ooo",
   "license": "MIT",
   "devDependencies": {
-    "html-validate": "^8.0.0"
+    "html-validate": "^11.28.0"
   },
   "engines": {
     "node": ">=18"

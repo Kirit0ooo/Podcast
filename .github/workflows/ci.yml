@@ -1,4 +1,3 @@
----
 name: CI
 
 on:
@@ -29,26 +28,11 @@ jobs:
       - name: Validate HTML
         run: npx html-validate index.html
 
-      - name: Validate inline JavaScript syntax
-        run: node scripts/validate-inline-js.js
+      - name: Validate episode data
+        run: npm run check:episodes
 
-      - name: Verify episode data structure
-        run: |
-          # Ensure EPISODES_DATA is valid JSON
-          node -e "
-          const fs = require('fs');
-          const content = fs.readFileSync('index.html', 'utf8');
-          const pattern = /EPISODES_DATA\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*;/;
-          const match = content.match(pattern);
-          if (!match) {
-            console.error('EPISODES_DATA not found');
-            process.exit(1);
-          }
-          try {
-            JSON.parse(match[1]);
-            console.log('EPISODES_DATA is valid');
-          } catch (e) {
-            console.error('Invalid EPISODES_DATA:', e.message);
-            process.exit(1);
-          }
-          "
+      - name: Run tests
+        run: node scripts/validate-episodes.test.js
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high

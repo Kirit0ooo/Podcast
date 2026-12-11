@@ -19,6 +19,9 @@ _site/
 test-results/
 playwright-report/
 
+# Pi-lens diagnostic seed artifacts (tooling output, not source)
+js/info/exclude
+
 # Logs
 *.log
 npm-debug.log*

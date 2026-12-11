@@ -35,6 +35,11 @@
   const STORAGE_CATEGORY = 'podcastSelectedCategory';
   const STORAGE_VOLUME = 'podcastVolume';
 
+  function clampPlaybackRate(rate) {
+    // Browsers reject out-of-range playbackRate values; keep within spec bounds.
+    return Math.min(16, Math.max(0.0625, rate));
+  }
+
   function toAbsoluteUrl(relative) {
     if (!relative) return '';
     try {
@@ -42,27 +47,6 @@
     } catch (e) {
       return relative;
     }
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/[&<>]/g, function(m) {
-      if (m === '&') return '&amp;';
-      if (m === '<') return '&lt;';
-      if (m === '>') return '&gt;';
-      return m;
-    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
-      return c;
-    });
-  }
-  function escapeAttr(str) {
-    return String(str).replace(/[&"]/g, function(m) {
-      if (m === '&') return '&amp;';
-      if (m === '"') return '&quot;';
-      return m;
-    }).replace(/[<>]/g, function(m) {
-      return m === '<' ? '&lt;' : '&gt;';
-    });
   }
 
   function formatDurationSec(seconds) {
@@ -136,7 +120,7 @@
     if (!audioPlayer.src || audioPlayer.src === '') return;
     const state = {
       url: audioPlayer.src,
-      title: currentTrackSpan.innerText !== '—' ? currentTrackSpan.innerText : '',
+      title: currentTrackSpan.textContent !== '—' ? currentTrackSpan.textContent : '',
       currentTime: audioPlayer.currentTime || 0,
       isPlaying: !audioPlayer.paused && !audioPlayer.ended
     };
@@ -175,7 +159,7 @@
   function updateTimeAndProgress() {
     if (!audioPlayer.duration || isNaN(audioPlayer.duration)) {
       durationDisplay.textContent = "--:--";
-      remainingTimeDisplay.textContent = "--:--";
+      if (remainingTimeDisplay) remainingTimeDisplay.textContent = "--:--";
       if (durationDisplayExpanded) durationDisplayExpanded.textContent = "--:--";
       if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "--:--";
       progressFill.style.width = "0%";
@@ -187,7 +171,7 @@
     const current = audioPlayer.currentTime;
     const duration = audioPlayer.duration;
     currentTimeDisplay.textContent = formatDurationSec(current);
-    remainingTimeDisplay.textContent = formatRemainingSec(current, duration);
+    if (remainingTimeDisplay) remainingTimeDisplay.textContent = formatRemainingSec(current, duration);
     durationDisplay.textContent = formatDurationSec(duration);
     if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = formatDurationSec(current);
     if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = formatRemainingSec(current, duration);
@@ -259,7 +243,7 @@
       setPlayerMessage("⚠️ Cannot play – check network or file", true);
       setLoadingState(false);
     });
-    currentTrackSpan.innerText = title;
+    currentTrackSpan.textContent = title;
     // Update track artwork
     const trackArtwork = document.querySelector('.track-artwork');
     if (trackArtwork && artworkUrl) {
@@ -281,7 +265,7 @@
   function togglePlayPause() {
     if (!audioPlayer.src || audioPlayer.src === '') return;
     if (audioPlayer.paused) {
-      audioPlayer.play().catch(err => setPlayerMessage("⚠️ Playback failed", true));
+      audioPlayer.play().catch(() => setPlayerMessage("⚠️ Playback failed", true));
     } else {
       audioPlayer.pause();
     }
@@ -348,18 +332,22 @@
       const btn = document.createElement('button');
       btn.classList.add('cat-btn');
       btn.setAttribute('aria-label', `Filter episodes by category ${cat}`);
-      if (cat === "ALL") {
-        btn.innerHTML = `<span class="material-icons">apps</span> ALL`;
+      let icon = 'category';
+      let label = cat;
+      if (cat === 'ALL') {
+        icon = 'apps';
       } else {
-        let icon = "category";
         for (let rule of CATEGORY_RULES) {
           if (rule.category === cat) {
             icon = rule.icon;
             break;
           }
         }
-        btn.innerHTML = `<span class="material-icons">${icon}</span> ${cat}`;
       }
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'material-icons';
+      iconSpan.textContent = icon;
+      btn.append(iconSpan, document.createTextNode(` ${label}`));
       if (cat === activeCat) btn.classList.add('active');
       btn.addEventListener('click', () => {
         currentCategory = cat;
@@ -410,20 +398,38 @@
       const dateFmt = formatDate(ep.pub_date);
       const isCurrentPlaying = (audioPlayer.src === ep.audio_url_abs);
       if (isCurrentPlaying) card.classList.add('current-playing');
-      card.innerHTML = `
-        <div class="category-badge">
-          <span class="material-icons">${catInfo.icon}</span>
-          ${escapeHtml(catInfo.name)}
-        </div>
-        <div class="episode-title">${escapeHtml(ep.title)}</div>
-        <div class="episode-meta">
-          <span>📅 ${dateFmt || 'recent'}</span>
-          <span>⏱️ ${durationFmt}</span>
-        </div>
-        <button class="play-button" data-url="${escapeAttr(ep.audio_url_abs)}" data-title="${escapeAttr(ep.title)}" data-artwork="${escapeAttr(ep.artwork_url || '')}" aria-label="Play episode: ${escapeAttr(ep.title)}">
-          <span class="material-icons">play_circle</span> Play episode
-        </button>
-      `;
+      const badge = document.createElement('div');
+      badge.className = 'category-badge';
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'material-icons';
+      iconSpan.textContent = catInfo.icon;
+      badge.append(iconSpan, document.createTextNode(` ${catInfo.name}`));
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'episode-title';
+      titleEl.textContent = ep.title;
+
+      const meta = document.createElement('div');
+      meta.className = 'episode-meta';
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = `📅 ${dateFmt || 'recent'}`;
+      const durationSpan = document.createElement('span');
+      durationSpan.textContent = `⏱️ ${durationFmt}`;
+      meta.append(dateSpan, durationSpan);
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'play-button';
+      playBtn.dataset.url = ep.audio_url_abs;
+      playBtn.dataset.title = ep.title;
+      playBtn.dataset.artwork = ep.artwork_url || '';
+      playBtn.setAttribute('aria-label', `Play episode: ${ep.title}`);
+      const playIcon = document.createElement('span');
+      playIcon.className = 'material-icons';
+      playIcon.textContent = 'play_circle';
+      playBtn.append(playIcon, document.createTextNode(' Play episode'));
+
+      card.append(badge, titleEl, meta, playBtn);
       container.appendChild(card);
     });
     highlightPlayingCard();
@@ -464,7 +470,10 @@ function createSeekButtons() {
       const el = document.createElement('button');
       el.className = 'seek-btn';
       el.dataset.seek = btn.offset;
-      el.innerHTML = `<span class="material-icons">${btn.icon}</span> ${btn.label}`;
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'material-icons';
+      iconSpan.textContent = btn.icon;
+      el.append(iconSpan, document.createTextNode(` ${btn.label}`));
       el.addEventListener('click', () => {
         if (!audioPlayer.src || audioPlayer.src === '') return;
         let newTime = audioPlayer.currentTime + btn.offset;
@@ -527,19 +536,25 @@ window.addEventListener('resize', () => {
     if (!saved) return false;
     try {
       const state = JSON.parse(saved);
-      if (state.url && state.url !== '' && state.title) {
+      const urlOk = state && typeof state.url === 'string' && state.url !== '';
+      const titleOk = state && typeof state.title === 'string';
+      const time = state ? Number(state.currentTime) : NaN;
+      if (urlOk && titleOk) {
         const exists = allEpisodes.some(ep => ep.audio_url_abs === state.url);
         if (!exists) {
           clearStoredPlayerState();
           return false;
         }
+        const resumeAt = Number.isFinite(time) && time > 0 ? time : 0;
         audioPlayer.src = state.url;
-        currentTrackSpan.innerText = state.title;
+        currentTrackSpan.textContent = state.title;
         const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
-        if (!isNaN(savedSpeed)) audioPlayer.playbackRate = savedSpeed;
+        if (Number.isFinite(savedSpeed)) audioPlayer.playbackRate = clampPlaybackRate(savedSpeed);
         audioPlayer.addEventListener('loadedmetadata', () => {
-          audioPlayer.currentTime = state.currentTime || 0;
-          if (state.isPlaying) {
+          audioPlayer.currentTime = Number.isFinite(audioPlayer.duration)
+            ? Math.min(resumeAt, audioPlayer.duration)
+            : resumeAt;
+          if (state.isPlaying === true) {
             audioPlayer.play().catch(err => {
               console.warn("Autoplay blocked:", err);
               setPlayerMessage("▶️ Tap play to resume episode", false);
@@ -551,8 +566,8 @@ window.addEventListener('resize', () => {
           highlightPlayingCard();
         }, { once: true });
         if (audioPlayer.readyState >= 1) {
-          audioPlayer.currentTime = state.currentTime || 0;
-          if (state.isPlaying) audioPlayer.play().catch(()=>{});
+          audioPlayer.currentTime = resumeAt;
+          if (state.isPlaying === true) audioPlayer.play().catch(()=>{});
         }
         return true;
       }
@@ -631,7 +646,7 @@ window.addEventListener('resize', () => {
   }
   function initSpeed() {
     const savedSpeed = parseFloat(localStorage.getItem('podcastSpeed'));
-    if (!isNaN(savedSpeed)) { audioPlayer.playbackRate = savedSpeed; speedSelect.value = savedSpeed; }
+    if (Number.isFinite(savedSpeed)) { audioPlayer.playbackRate = clampPlaybackRate(savedSpeed); speedSelect.value = String(clampPlaybackRate(savedSpeed)); }
     speedSelect.addEventListener('change', () => {
       audioPlayer.playbackRate = parseFloat(speedSelect.value);
       localStorage.setItem('podcastSpeed', speedSelect.value);
@@ -718,7 +733,15 @@ window.addEventListener('resize', () => {
       }
     } catch (err) {
       console.error(err);
-      container.innerHTML = `<div class="status-message">⚠️ Could not load episodes<br><small>${err.message}</small></div>`;
+      container.innerHTML = '';
+      const msg = document.createElement('div');
+      msg.className = 'status-message';
+      msg.textContent = '⚠️ Could not load episodes';
+      const detail = document.createElement('small');
+      detail.textContent = ' ' + (err && err.message ? err.message : String(err));
+      msg.appendChild(document.createElement('br'));
+      msg.appendChild(detail);
+      container.appendChild(msg);
     }
   }
 
@@ -736,10 +759,10 @@ window.addEventListener('resize', () => {
         playNext();
       } else {
       clearStoredPlayerState();
-      currentTrackSpan.innerText = '—';
+      currentTrackSpan.textContent = '—';
       document.querySelectorAll('.episode-card').forEach(card => card.classList.remove('current-playing'));
       currentTimeDisplay.textContent = "0:00";
-      remainingTimeDisplay.textContent = "-0:00";
+      if (remainingTimeDisplay) remainingTimeDisplay.textContent = "-0:00";
       if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = "0:00";
       if (remainingTimeDisplayExpanded) remainingTimeDisplayExpanded.textContent = "-0:00";
       progressFill.style.width = "0%";
@@ -760,7 +783,7 @@ window.addEventListener('resize', () => {
       console.error("Audio error", e);
       setPlayerMessage("⚠️ Audio error – cannot play file", true);
       clearStoredPlayerState();
-      currentTrackSpan.innerText = 'Error';
+      currentTrackSpan.textContent = 'Error';
       updatePlayPauseIcon();
       setLoadingState(false);
     });

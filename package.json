@@ -8,6 +8,7 @@
     "lint": "npm run validate",
     "dev": "python3 -m http.server 8000",
     "test": "npm run lint && npm run check:episodes && node scripts/validate-episodes.test.js",
+    "test:render": "playwright test",
     "audit": "npm audit --audit-level=high"
   },
   "keywords": [
@@ -19,7 +20,9 @@
   "author": "Kirit0ooo",
   "license": "MIT",
   "devDependencies": {
-    "html-validate": "^11.28.0"
+    "@playwright/test": "^1.66.0",
+    "html-validate": "^11.28.0",
+    "playwright": "^1.66.0"
   },
   "engines": {
     "node": "^22.22.0 || >= 24.8.0"

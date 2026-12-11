@@ -1,4 +1,3 @@
-  const categoryBar = document.getElementById('categoryBar');
   const container = document.getElementById('episodesContainer');
   const audioPlayer = document.getElementById('audioPlayer');
   const currentTrackSpan = document.getElementById('currentTrackTitle');
@@ -16,6 +15,7 @@
   const nextBtn = document.getElementById('nextBtn');
   const playPauseIcon = playPauseBtn.querySelector('.material-icons');
   const volumeSlider = document.getElementById('volumeSlider');
+  const volumeFill = document.getElementById('volumeFill');
   const muteBtn = document.getElementById('muteBtn');
   const speedSelect = document.getElementById('speedSelect');
   const seekGroup = document.getElementById('seekGroup');
@@ -29,7 +29,6 @@
   let searchQuery = "";
   let currentPlayingIndex = -1;
   let lastSaveTime = 0;
-  let loadingSpinnerTimer = null;
 
   const STORAGE_PLAYER = 'podcastPlayerState';
   const STORAGE_CATEGORY = 'podcastSelectedCategory';
@@ -44,20 +43,20 @@
     if (!relative) return '';
     try {
       return new URL(relative, window.location.href).href;
-    } catch (e) {
+    } catch {
       return relative;
     }
   }
 
   function formatDurationSec(seconds) {
-    if (isNaN(seconds) || seconds === Infinity) return "—";
+    if (Number.isNaN(seconds) || seconds === Infinity) return "—";
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }
 
   function formatRemainingSec(current, duration) {
-    if (!duration || isNaN(duration)) return "-0:00";
+    if (!duration || Number.isNaN(duration)) return "-0:00";
     const remaining = duration - current;
     const mins = Math.floor(Math.abs(remaining) / 60);
     const secs = Math.floor(Math.abs(remaining) % 60);
@@ -65,17 +64,17 @@
   }
 
   function formatDurationString(secStr) {
-    let sec = parseInt(secStr, 10);
-    if (isNaN(sec)) return "—";
+    const sec = parseInt(secStr, 10);
+    if (Number.isNaN(sec)) return "—";
     return formatDurationSec(sec);
   }
 
   function formatDate(dateStr) {
     if (!dateStr) return "";
     try {
-      let d = new Date(dateStr);
-      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    } catch (e) { return ""; }
+      const d = new Date(dateStr);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch { return ""; }
   }
 
   const CATEGORY_RULES = [
@@ -97,7 +96,7 @@
 
   function getCategoryInfo(title) {
     const lowerTitle = title.toLowerCase();
-    for (let rule of CATEGORY_RULES) {
+    for (const rule of CATEGORY_RULES) {
       if (rule.pattern.test(lowerTitle)) {
         return { name: rule.category, icon: rule.icon };
       }
@@ -110,9 +109,9 @@
   }
 
   function buildCategories(episodes) {
-    let cats = new Set();
+    const cats = new Set();
     cats.add("ALL");
-    episodes.forEach(ep => cats.add(getCategoryFromTitle(ep.title)));
+    for (const ep of episodes) cats.add(getCategoryFromTitle(ep.title));
     return Array.from(cats);
   }
 
@@ -120,7 +119,7 @@
     if (!audioPlayer.src || audioPlayer.src === '') return;
     const state = {
       url: audioPlayer.src,
-      title: currentTrackSpan.textContent !== '—' ? currentTrackSpan.textContent : '',
+      title: currentTrackSpan.textContent === '—' ? '' : currentTrackSpan.textContent,
       currentTime: audioPlayer.currentTime || 0,
       isPlaying: !audioPlayer.paused && !audioPlayer.ended
     };
@@ -153,11 +152,11 @@
 
   function getSavedVolume() {
     const vol = localStorage.getItem(STORAGE_VOLUME);
-    return vol !== null ? parseFloat(vol) : 1;
+    return vol === null ? 1 : parseFloat(vol);
   }
 
   function updateTimeAndProgress() {
-    if (!audioPlayer.duration || isNaN(audioPlayer.duration)) {
+    if (!audioPlayer.duration || Number.isNaN(audioPlayer.duration)) {
       durationDisplay.textContent = "--:--";
       if (remainingTimeDisplay) remainingTimeDisplay.textContent = "--:--";
       if (durationDisplayExpanded) durationDisplayExpanded.textContent = "--:--";
@@ -185,7 +184,7 @@
   function setPlayerMessage(msg, isError = false) {
     if (messageTimeout) clearTimeout(messageTimeout);
     playerMessageDiv.textContent = msg;
-    playerMessageDiv.style.color = isError ? '#c26e2e' : '#2c6e5c';
+    playerMessageDiv.classList.toggle('error', isError);
     messageTimeout = setTimeout(() => {
       playerMessageDiv.textContent = '';
     }, 3000);
@@ -193,9 +192,9 @@
 
   function setLoadingState(loading) {
     let playButton = null;
-    document.querySelectorAll('.play-button').forEach(btn => {
+    for (const btn of document.querySelectorAll('.play-button')) {
       if (btn.getAttribute('data-url') === audioPlayer.src) playButton = btn;
-    });
+    }
     if (playButton) {
       if (loading) {
         playButton.classList.add('loading');
@@ -240,7 +239,7 @@
     setLoadingState(true);
     audioPlayer.play().catch(err => {
       console.warn("Play error", err);
-      setPlayerMessage("⚠️ Cannot play – check network or file", true);
+      setPlayerMessage("Cannot play this episode — check your connection", true);
       setLoadingState(false);
     });
     currentTrackSpan.textContent = title;
@@ -253,7 +252,7 @@
     } else if (trackArtwork) {
       trackArtwork.style.backgroundImage = '';
     }
-    setPlayerMessage("▶️ Loading episode...", false);
+    setPlayerMessage("Loading episode…", false);
     updateCurrentPlayingIndex();
     highlightPlayingCard();
     savePlayerStateNow();
@@ -265,7 +264,7 @@
   function togglePlayPause() {
     if (!audioPlayer.src || audioPlayer.src === '') return;
     if (audioPlayer.paused) {
-      audioPlayer.play().catch(() => setPlayerMessage("⚠️ Playback failed", true));
+      audioPlayer.play().catch(() => setPlayerMessage("Playback failed — try again", true));
     } else {
       audioPlayer.pause();
     }
@@ -306,20 +305,25 @@
     const ep = currentFilteredEpisodes[newIndex];
     if (ep) {
       playEpisode(ep.audio_url_abs, ep.title);
-      setPlayerMessage("⏩ Auto‑playing next episode", false);
+      setPlayerMessage("Auto-playing next episode", false);
     }
   }
 
   function highlightPlayingCard() {
     const currentUrl = audioPlayer.src;
-    document.querySelectorAll('.episode-card').forEach(card => {
+    const isPlaying = currentUrl !== '' && !audioPlayer.paused;
+    for (const card of document.querySelectorAll('.episode-card')) {
       const btn = card.querySelector('.play-button');
       if (btn && btn.getAttribute('data-url') === currentUrl && currentUrl !== '') {
         card.classList.add('current-playing');
+        const icon = btn.querySelector('.material-icons');
+        if (icon && !btn.classList.contains('loading')) icon.textContent = isPlaying ? 'pause_circle' : 'play_circle';
       } else {
         card.classList.remove('current-playing');
+        const icon = btn && btn.querySelector('.material-icons');
+        if (icon) icon.textContent = 'play_circle';
       }
-    });
+    }
   }
 
   function renderCategories(categories, activeCat) {
@@ -328,16 +332,16 @@
     
     // Wide: buttons
     categoryBarWide.innerHTML = '';
-    categories.forEach(cat => {
+    for (const cat of categories) {
       const btn = document.createElement('button');
       btn.classList.add('cat-btn');
       btn.setAttribute('aria-label', `Filter episodes by category ${cat}`);
       let icon = 'category';
-      let label = cat;
+      const label = cat;
       if (cat === 'ALL') {
         icon = 'apps';
       } else {
-        for (let rule of CATEGORY_RULES) {
+        for (const rule of CATEGORY_RULES) {
           if (rule.category === cat) {
             icon = rule.icon;
             break;
@@ -359,17 +363,17 @@
         highlightPlayingCard();
       });
       categoryBarWide.appendChild(btn);
-    });
+    }
     
     // Narrow: select
     categoryBarNarrow.innerHTML = '';
-    categories.forEach(cat => {
+    for (const cat of categories) {
       const opt = document.createElement('option');
       opt.value = cat;
-      opt.textContent = cat === 'ALL' ? '📁 All Episodes' : cat;
+      opt.textContent = cat === 'ALL' ? 'All episodes' : cat;
       opt.selected = cat === activeCat;
       categoryBarNarrow.appendChild(opt);
-    });
+    }
     
     categoryBarNarrow.onchange = (e) => {
       currentCategory = e.target.value;
@@ -387,10 +391,15 @@
     const filtered = currentFilteredEpisodes;
     container.innerHTML = '';
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="no-results">✨ No episodes in this category</div>';
+      const empty = document.createElement('div');
+      empty.className = 'no-results';
+      empty.textContent = searchQuery.trim()
+        ? `No episodes match “${searchQuery.trim()}”`
+        : 'No episodes in this segment yet';
+      container.appendChild(empty);
       return;
     }
-    filtered.forEach(ep => {
+    for (const ep of filtered) {
       const card = document.createElement('div');
       card.className = 'episode-card';
       const catInfo = getCategoryInfo(ep.title);
@@ -411,11 +420,21 @@
 
       const meta = document.createElement('div');
       meta.className = 'episode-meta';
-      const dateSpan = document.createElement('span');
-      dateSpan.textContent = `📅 ${dateFmt || 'recent'}`;
-      const durationSpan = document.createElement('span');
-      durationSpan.textContent = `⏱️ ${durationFmt}`;
-      meta.append(dateSpan, durationSpan);
+      const dateItem = document.createElement('span');
+      dateItem.className = 'meta-item';
+      const dateIcon = document.createElement('span');
+      dateIcon.className = 'material-icons';
+      dateIcon.setAttribute('aria-hidden', 'true');
+      dateIcon.textContent = 'calendar_today';
+      dateItem.append(dateIcon, document.createTextNode(dateFmt || 'recent'));
+      const durationItem = document.createElement('span');
+      durationItem.className = 'meta-item';
+      const durIcon = document.createElement('span');
+      durIcon.className = 'material-icons';
+      durIcon.setAttribute('aria-hidden', 'true');
+      durIcon.textContent = 'schedule';
+      durationItem.append(durIcon, document.createTextNode(durationFmt));
+      meta.append(dateItem, durationItem);
 
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
@@ -427,11 +446,11 @@
       const playIcon = document.createElement('span');
       playIcon.className = 'material-icons';
       playIcon.textContent = 'play_circle';
-      playBtn.append(playIcon, document.createTextNode(' Play episode'));
+      playBtn.append(playIcon, document.createTextNode(' Play'));
 
       card.append(badge, titleEl, meta, playBtn);
       container.appendChild(card);
-    });
+    }
     highlightPlayingCard();
   }
 
@@ -464,9 +483,12 @@
 function createSeekButtons() {
     seekGroup.innerHTML = '';
     const width = window.innerWidth;
-    const maxPriority = width >= 768 ? 4 : width >= 640 ? 3 : width >= 480 ? 2 : 1;
+    let maxPriority = 1;
+    if (width >= 768) maxPriority = 4;
+    else if (width >= 640) maxPriority = 3;
+    else if (width >= 480) maxPriority = 2;
     
-    SEEK_BUTTONS.filter(b => b.priority <= maxPriority).forEach(btn => {
+    for (const btn of SEEK_BUTTONS.filter(b => b.priority <= maxPriority)) {
       const el = document.createElement('button');
       el.className = 'seek-btn';
       el.dataset.seek = btn.offset;
@@ -483,7 +505,7 @@ function createSeekButtons() {
         savePlayerStateNow();
       });
       seekGroup.appendChild(el);
-    });
+    }
   }
 
 // Rebuild seek buttons on resize (debounced)
@@ -493,7 +515,7 @@ window.addEventListener('resize', () => {
   seekResizeTimer = setTimeout(createSeekButtons, 150);
 });function initProgressBar() {
     progressBarContainer.addEventListener('click', (e) => {
-      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+      if (!audioPlayer.duration || Number.isNaN(audioPlayer.duration)) return;
       const rect = progressBarContainer.getBoundingClientRect();
       const percent = (e.clientX - rect.left) / rect.width;
       audioPlayer.currentTime = percent * audioPlayer.duration;
@@ -503,7 +525,7 @@ window.addEventListener('resize', () => {
     
     // Keyboard support for progress bar
     progressBarContainer.addEventListener('keydown', (e) => {
-      if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
+      if (!audioPlayer.duration || Number.isNaN(audioPlayer.duration)) return;
       let percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
       switch (e.key) {
         case 'ArrowLeft':
@@ -571,7 +593,7 @@ window.addEventListener('resize', () => {
         }
         return true;
       }
-    } catch(e) {
+    } catch {
       clearStoredPlayerState();
     }
     return false;
@@ -711,9 +733,13 @@ window.addEventListener('resize', () => {
 
 
   function loadEpisodes() {
-    container.innerHTML = '<div class="status-message">📡 Loading episodes ...</div>';
+    const loadingMsg = document.createElement('div');
+    loadingMsg.className = 'status-message';
+    loadingMsg.textContent = 'Loading episodes…';
+    container.textContent = '';
+    container.appendChild(loadingMsg);
     try {
-      const data = EPISODES_DATA;
+      const data = window.EPISODES_DATA;
       if (!Array.isArray(data) || data.length === 0) throw new Error('Empty episodes');
       allEpisodes = data.map(ep => ({
         ...ep,
@@ -727,6 +753,11 @@ window.addEventListener('resize', () => {
       renderCategories(categories, currentCategory);
       renderEpisodes();
 
+      const lastUpdated = document.getElementById('lastUpdated');
+      if (lastUpdated && allEpisodes.length > 0) {
+        lastUpdated.textContent = new Date(allEpisodes[0].pub_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
       const restored = restorePlayerState();
       if (!restored) {
         updatePlayPauseIcon();
@@ -736,9 +767,9 @@ window.addEventListener('resize', () => {
       container.innerHTML = '';
       const msg = document.createElement('div');
       msg.className = 'status-message';
-      msg.textContent = '⚠️ Could not load episodes';
+      msg.textContent = 'Could not load episodes';
       const detail = document.createElement('small');
-      detail.textContent = ' ' + (err && err.message ? err.message : String(err));
+      detail.textContent = ` ${(err && err.message ? err.message : String(err))}`;
       msg.appendChild(document.createElement('br'));
       msg.appendChild(detail);
       container.appendChild(msg);
@@ -760,7 +791,7 @@ window.addEventListener('resize', () => {
       } else {
       clearStoredPlayerState();
       currentTrackSpan.textContent = '—';
-      document.querySelectorAll('.episode-card').forEach(card => card.classList.remove('current-playing'));
+      for (const card of document.querySelectorAll('.episode-card')) card.classList.remove('current-playing');
       currentTimeDisplay.textContent = "0:00";
       if (remainingTimeDisplay) remainingTimeDisplay.textContent = "-0:00";
       if (currentTimeDisplayExpanded) currentTimeDisplayExpanded.textContent = "0:00";
@@ -781,7 +812,7 @@ window.addEventListener('resize', () => {
     audioPlayer.addEventListener('loadedmetadata', () => updateTimeAndProgress());
     audioPlayer.addEventListener('error', (e) => {
       console.error("Audio error", e);
-      setPlayerMessage("⚠️ Audio error – cannot play file", true);
+      setPlayerMessage("Audio error — cannot play this file", true);
       clearStoredPlayerState();
       currentTrackSpan.textContent = 'Error';
       updatePlayPauseIcon();
@@ -867,6 +898,19 @@ window.addEventListener('resize', () => {
     playPauseBtn.addEventListener('click', togglePlayPause);
     prevBtn.addEventListener('click', playPrevious);
     nextBtn.addEventListener('click', playNext);
+    const playLatestBtn = document.getElementById('playLatestBtn');
+    if (playLatestBtn) {
+      playLatestBtn.addEventListener('click', () => {
+        if (allEpisodes.length === 0) return;
+        const latest = allEpisodes[0];
+        if (audioPlayer.src === latest.audio_url_abs && !audioPlayer.paused) {
+          audioPlayer.pause();
+        } else {
+          playEpisode(latest.audio_url_abs, latest.title, latest.artwork_url || '');
+        }
+        updatePlayPauseIcon();
+      });
+    }
     loadEpisodes();
   }
 

@@ -4,56 +4,75 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src https://traffic.omny.fm https://*.tritondigital.com; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
-  <title>Podcast Player</title>
+  <title>Second Date Update · Brooke &amp; Jeffrey</title>
+  <meta name="description" content="The daily dating post-mortem. Brooke and Jeffrey dissect first dates, second chances, and everything after — 1,400+ episodes, free to stream.">
   <link rel="icon" href="podcast.png">
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<div class="ambient" aria-hidden="true">
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
-</div>
+<a class="skip-link" href="#episodes">Skip to episodes</a>
 
-<div class="sticky-header">
-  <div class="header">
-    <div class="brand">
-      <img class="brand-logo" src="podcast.png" alt="Podcast logo">
-      <div>
-        <h1>Podcast Player</h1>
-        <p>Brooke &amp; Jeffrey · Daily</p>
-      </div>
-    </div>
-    <div class="search-box">
-      <span class="material-icons">search</span>
+<header class="masthead">
+  <div class="masthead-top">
+    <a class="brand" href="index.html" aria-label="Second Date Update — home">
+      <img class="brand-logo" src="podcast.png" alt="" width="40" height="40">
+      <span class="brand-word">Second Date<br>Update</span>
+    </a>
+    <div class="search-box" role="search">
+      <span class="material-icons" aria-hidden="true">search</span>
       <input type="search" id="searchInput" placeholder="Search episodes…" aria-label="Search episodes">
     </div>
+    <nav class="masthead-nav" aria-label="Site">
+      <a href="about.html">About the show</a>
+    </nav>
   </div>
-  <div class="category-bar" id="categoryBar" role="group" aria-label="Episode categories">
-  <!-- Wide: buttons -->
-  <div class="category-bar-wide" id="categoryBarWide"></div>
-  <!-- Narrow: select -->
-  <select class="category-bar-narrow" id="categoryBarNarrow" aria-label="Filter episodes by category"></select>
-</div>
-</div>
+</header>
 
-<div class="app-container">
-  <div id="episodesContainer" class="episode-grid">
-    <div class="status-message">📡 Loading episodes ...</div>
+<main>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-inner">
+      <p class="hero-kicker">Brooke &amp; Jeffrey · Daily since 2019</p>
+      <h1 class="hero-title" id="hero-heading">Every second date,<br>dissected.</h1>
+      <p class="hero-deck">Callers confess the good, the bad and the deeply awkward — and Brooke and Jeffrey give their honest, unfiltered verdicts. Free to stream, right here.</p>
+      <div class="hero-actions">
+        <button type="button" class="hero-play" id="playLatestBtn">
+          <span class="material-icons" aria-hidden="true">play_arrow</span>
+          Play the latest episode
+        </button>
+        <a class="hero-link" href="about.html">What is this show?</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="category-bar" id="categoryBar" aria-label="Filter episodes by segment">
+    <!-- Wide: buttons -->
+    <div class="category-bar-wide" id="categoryBarWide"></div>
+    <!-- Narrow: select -->
+    <select class="category-bar-narrow" id="categoryBarNarrow" aria-label="Filter episodes by segment"></select>
+  </nav>
+
+  <div class="app-container">
+    <div id="episodesContainer" class="episode-grid" aria-live="polite">
+      <div class="status-message">Loading episodes…</div>
+    </div>
+    <footer class="site-footer">
+      <p>Second Date Update · Updated: <span id="lastUpdated"></span> · <a href="about.html">About the show</a></p>
+    </footer>
   </div>
-  <footer>Tap to Play Episodes · Updated: <span id="lastUpdated"></span></footer>
-</div>
+</main>
 
 <section class="player-bar" id="playerBar" aria-label="Audio player">
   <div class="player-main">
-    <!-- Track info with artwork placeholder -->
+    <!-- Track info with artwork -->
     <div class="now-playing">
       <div class="track-artwork" aria-hidden="true"></div>
       <div class="track-info">
-        <span class="track-label">Now Playing</span>
+        <span class="track-label">Now playing</span>
         <span id="currentTrackTitle" aria-live="polite" class="track-title">—</span>
       </div>
     </div>
@@ -72,19 +91,19 @@
     <!-- Main controls -->
     <div class="control-row">
       <button type="button" class="ctrl-btn ctrl-btn-icon" id="prevBtn" aria-label="Previous episode" title="Previous">
-        <span class="material-icons">skip_previous</span>
+        <span class="material-icons" aria-hidden="true">skip_previous</span>
       </button>
-      <button type="button" class="ctrl-btn ctrl-btn-play" id="playPauseBtn" aria-label="Play / Pause" title="Play/Pause">
-        <span class="material-icons" id="playPauseIcon">play_arrow</span>
+      <button type="button" class="ctrl-btn ctrl-btn-play" id="playPauseBtn" aria-label="Play or pause" title="Play/Pause">
+        <span class="material-icons" id="playPauseIcon" aria-hidden="true">play_arrow</span>
       </button>
       <button type="button" class="ctrl-btn ctrl-btn-icon" id="nextBtn" aria-label="Next episode" title="Next">
-        <span class="material-icons">skip_next</span>
+        <span class="material-icons" aria-hidden="true">skip_next</span>
       </button>
     </div>
 
     <!-- Expand toggle (mobile) -->
-    <button type="button" class="player-toggle" id="playerToggle" aria-expanded="false" aria-controls="playerExpandedContent" aria-label="Expand player controls" title="More controls">
-      <span class="material-icons">expand_more</span>
+    <button type="button" class="player-toggle" id="playerToggle" aria-expanded="false" aria-controls="playerExpandedContent" aria-label="More player controls" title="More controls">
+      <span class="material-icons" aria-hidden="true">expand_more</span>
     </button>
   </div>
 
@@ -106,8 +125,8 @@
       <!-- Volume & Speed -->
       <div class="extra-controls">
         <div class="volume-control">
-          <button type="button" id="muteBtn" aria-label="Mute / Unmute" title="Mute">
-            <span class="material-icons" id="volumeIcon">volume_up</span>
+          <button type="button" id="muteBtn" aria-label="Mute or unmute" title="Mute">
+            <span class="material-icons" id="volumeIcon" aria-hidden="true">volume_up</span>
           </button>
           <div class="volume-slider-wrap">
             <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume" aria-orientation="horizontal">
@@ -115,8 +134,8 @@
           </div>
         </div>
         <div class="speed-control">
-          <span class="speed-label">Speed</span>
-          <select id="speedSelect" class="speed-select" aria-label="Playback speed">
+          <label class="speed-label" for="speedSelect">Speed</label>
+          <select id="speedSelect" class="speed-select">
             <option value="0.5">0.5×</option>
             <option value="0.75">0.75×</option>
             <option value="1" selected>1×</option>
@@ -130,11 +149,11 @@
   </div>
 </section>
 
-<div id="playerMessage" class="player-message" aria-live="polite"></div>
-  <audio id="audioPlayer" preload="metadata">
-    <source src="" type="audio/mpeg">
-  </audio>
-  <script src="js/episodes.js"></script>
-  <script src="js/app.js"></script>
+<div id="playerMessage" class="player-message" role="status" aria-live="polite"></div>
+<audio id="audioPlayer" preload="metadata">
+  <source src="" type="audio/mpeg">
+</audio>
+<script src="js/episodes.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

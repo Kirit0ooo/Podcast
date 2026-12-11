@@ -16,7 +16,7 @@
     --ink: #1e1b17;
     --ink-bar: #17140f;
     --muted: #6d6553;
-    --faint: #968c76;
+    --faint: #5c5546;
     --crimson: #c8102e;
     --crimson-dark: #9d0c24;
     --crimson-wash: rgba(200, 16, 46, 0.08);
@@ -486,7 +486,7 @@
   }
   .track-artwork .material-icons {
     font-size: 1.35rem;
-    color: var(--faint);
+    color: var(--paper);
   }
   .track-info {
     display: flex;
@@ -886,7 +886,7 @@
   .stat-label {
     margin-top: 0.3rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--faint);

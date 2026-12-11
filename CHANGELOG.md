@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - CI/deploy: Node 20 -> 22 (`fs.globSync` missing broke html-validate 11 with `TypeError: fs.globSync is not a function`); `engines` now requires `^22.22.0 || >= 24.8.0`
 - Player bar: "Now playing" label now meets 4.5:1 contrast on the ink surface; artwork slot shows a music-note placeholder instead of an empty box; mobile stack is now track → progress → controls → more; seek slider exposes `aria-valuetext`
+- Accessibility: `--faint` darkened from #968c76 to #5c5546 so secondary text passes 4.5:1 on paper and card surfaces; track artwork icon uses `--paper` so it is visible on the dark artwork gradient; about page stat labels raised from 0.68rem (10.88px, below the 11px legibility floor) to 0.75rem (12px)
 
 ### Added
 - AGENTS.md: Agent instructions for codebase maintenance

@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <script src="js/theme.js"></script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src https://traffic.omny.fm https://*.tritondigital.com; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
   <title>Second Date Update · Brooke &amp; Jeffrey</title>
   <meta name="description" content="The daily dating post-mortem. Brooke and Jeffrey dissect first dates, second chances, and everything after — 1,400+ episodes, free to stream.">
@@ -29,38 +31,46 @@
       <input type="search" id="searchInput" placeholder="Search episodes…" aria-label="Search episodes">
     </div>
     <nav class="masthead-nav" aria-label="Site">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch color theme" title="Switch color theme">
+        <span class="material-icons" aria-hidden="true">dark_mode</span>
+      </button>
       <a href="about.html">About the show</a>
     </nav>
   </div>
-</header>
-
-<main>
-  <section class="hero" aria-labelledby="hero-heading">
-    <div class="hero-inner">
-      <p class="hero-kicker">Brooke &amp; Jeffrey · Daily since 2019</p>
-      <h1 class="hero-title" id="hero-heading">Every second date,<br>dissected.</h1>
-      <p class="hero-deck">Callers confess the good, the bad and the deeply awkward — and Brooke and Jeffrey give their honest, unfiltered verdicts. Free to stream, right here.</p>
-      <div class="hero-actions">
-        <button type="button" class="hero-play" id="playLatestBtn">
-          <span class="material-icons" aria-hidden="true">play_arrow</span>
-          Play the latest episode
-        </button>
-        <a class="hero-link" href="about.html">What is this show?</a>
-      </div>
-    </div>
-  </section>
-
   <nav class="category-bar" id="categoryBar" aria-label="Filter episodes by segment">
     <!-- Wide: buttons -->
     <div class="category-bar-wide" id="categoryBarWide"></div>
     <!-- Narrow: select -->
     <select class="category-bar-narrow" id="categoryBarNarrow" aria-label="Filter episodes by segment"></select>
   </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-kicker">Brooke &amp; Jeffrey · Daily since 2019</p>
+        <h1 class="hero-title" id="hero-heading">Every second date,<br>dissected<span class="dot">.</span></h1>
+        <p class="hero-deck">Callers confess the good, the bad and the deeply awkward — and Brooke and Jeffrey give their honest, unfiltered verdicts. Free to stream, right here.</p>
+        <div class="hero-actions">
+          <button type="button" class="hero-play" id="playLatestBtn">
+            <span class="material-icons" aria-hidden="true">play_arrow</span>
+            Play the latest episode
+          </button>
+          <a class="hero-link" href="about.html">What is this show?</a>
+        </div>
+      </div>
+      <figure class="hero-cover" aria-hidden="true">
+        <img src="podcast.png" alt="" width="280" height="280" fetchpriority="high">
+        <figcaption class="hero-cover-tag">1,400+ episodes</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <div class="app-container">
     <p id="resultsStatus" class="sr-only" role="status" aria-live="polite"></p>
     <div id="episodesContainer" class="episode-grid" tabindex="-1">
-      <div class="status-message">Loading episodes…</div>
+      <div class="status-message"><span class="material-icons" aria-hidden="true">hourglass_top</span><span>Loading episodes…</span></div>
     </div>
     <footer class="site-footer">
       <p>Second Date Update · Updated: <span id="lastUpdated"></span> · <a href="about.html">About the show</a></p>

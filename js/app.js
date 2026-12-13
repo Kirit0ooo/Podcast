@@ -283,11 +283,10 @@
   }
 
   function updatePlayPauseIcon() {
-    if (!audioPlayer.src || audioPlayer.src === '') {
-      playPauseIcon.textContent = 'play_arrow';
-      return;
-    }
-    playPauseIcon.textContent = audioPlayer.paused ? 'play_arrow' : 'pause';
+    const hasSrc = !!(audioPlayer.src && audioPlayer.src !== '');
+    playPauseIcon.textContent = !hasSrc || audioPlayer.paused ? 'play_arrow' : 'pause';
+    // Drives the spinning hero cover on index.html.
+    document.body.classList.toggle('playing', hasSrc && !audioPlayer.paused);
   }
 
   function playPrevious() {
@@ -361,7 +360,12 @@
       iconSpan.className = 'material-icons';
       iconSpan.textContent = icon;
       btn.append(iconSpan, document.createTextNode(` ${label}`));
-      if (cat === activeCat) btn.classList.add('active');
+      if (cat === activeCat) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+      } else {
+        btn.setAttribute('aria-pressed', 'false');
+      }
       btn.addEventListener('click', () => {
         currentCategory = cat;
         saveSelectedCategory(currentCategory);
@@ -410,9 +414,15 @@
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'no-results';
-      empty.textContent = searchQuery.trim()
+      const icon = document.createElement('span');
+      icon.className = 'material-icons';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = 'search_off';
+      const text = document.createElement('span');
+      text.textContent = searchQuery.trim()
         ? `No episodes match “${searchQuery.trim()}”`
         : 'No episodes in this segment yet';
+      empty.append(icon, text);
       container.appendChild(empty);
       return;
     }
@@ -765,7 +775,13 @@ function initProgressBar() {
   function loadEpisodes() {
     const loadingMsg = document.createElement('div');
     loadingMsg.className = 'status-message';
-    loadingMsg.textContent = 'Loading episodes…';
+    const loadIcon = document.createElement('span');
+    loadIcon.className = 'material-icons';
+    loadIcon.setAttribute('aria-hidden', 'true');
+    loadIcon.textContent = 'hourglass_top';
+    const loadText = document.createElement('span');
+    loadText.textContent = 'Loading episodes…';
+    loadingMsg.append(loadIcon, loadText);
     container.textContent = '';
     container.appendChild(loadingMsg);
     try {
@@ -860,7 +876,7 @@ function initProgressBar() {
     setPlayerExpanded(expanded, false);
     
     playerToggle?.addEventListener('click', () => {
-      const next = !playerBar.classList.contains('collapsed');
+      const next = playerBar.classList.contains('collapsed');
       setPlayerExpanded(next);
     });
     
@@ -889,6 +905,7 @@ function initProgressBar() {
 
   function setPlayerExpanded(expanded, moveFocus = true) {
     playerBar.classList.toggle('collapsed', !expanded);
+    if (playerExpanded) playerExpanded.hidden = !expanded;
     playerToggle?.setAttribute('aria-expanded', String(expanded));
     storageSet(STORAGE_EXPANDED, String(expanded));
     if (!moveFocus) return;

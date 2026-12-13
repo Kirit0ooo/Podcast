@@ -9,7 +9,8 @@ A lightweight static podcast player for the web. Browse and play 1,489 episodes 
 - **Full audio player** — play/pause, previous/next, seek (±30s to ±3 min), progress bar, volume + mute, playback speed (0.5×–2×).
 - **Resume playback** — remembers the last played episode, position, volume, speed, and selected category in `localStorage`.
 - **Keyboard shortcuts** — Space (play/pause), ←/→ (±15s), ↑/↓ (volume), M (mute).
-- **Responsive** — optimized for mobile and desktop, with safe-area and small-screen layouts.
+- **Light & dark themes** — follows the system color scheme, with a masthead toggle to pin light/dark (persisted via CSP-safe external `js/theme.js`).
+- **Responsive** — optimized for mobile and desktop, with safe-area insets, a sticky header + segment filter bar, and small-screen layouts.
 - **Accessible** — ARIA labels, focus-visible rings, and live regions for screen readers.
 - **No build step** — open `index.html` in a browser and it works.
 
@@ -28,6 +29,7 @@ A lightweight static podcast player for the web. Browse and play 1,489 episodes 
 ├── about.html       # About-the-show page (stats + segments, derived from the data)
 ├── css/style.css    # All styles
 ├── js/categories.js # Shared segment-category rules (used by app.js and about.js)
+├── js/theme.js      # Color-scheme handling (head script) + theme toggle
 ├── js/app.js        # Player page logic
 ├── js/about.js      # About page logic
 ├── js/episodes.js   # EPISODES_DATA (1,489 episodes, loaded as a classic script)

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Light/dark color themes: `color-scheme` meta + `light-dark()` tokens on both pages, system-preference default with a masthead toggle to pin a scheme (persisted in `localStorage` via CSP-safe external `js/theme.js`, applied before first paint)
+- Hero cover art on the player page (spins while an episode is playing) with an episode-count tag, plus a scroll-driven hero entrance (progressive enhancement, disabled under reduced motion)
+- Cross-document view transitions between `index.html` and `about.html`
+- Sticky header now includes the segment filter bar so filters stay reachable while scrolling the episode grid
+- `content-visibility: auto` on episode cards so 1,489 cards render cheaply off-screen
+- Theme-aware scrollbar/accent colors, `text-wrap: balance/pretty` on headings and decks, tabular numerals on time readouts, icons in loading/empty states, `aria-pressed` on segment filter buttons
+
+### Fixed
+- Mobile player drawer toggle was inverted: tapping "more controls" could never expand the panel; the expanded panel also kept the `hidden` attribute while visible (hidden from assistive tech). Both fixed in `setPlayerExpanded`/`initPlayerToggle`
+- Desktop expanded player panel stacked seek buttons one per row (very tall bar); now a compact 4x2 grid with the panel sized to content
+
 ### Security
 - Fix broken deployment: `pages.yml` now ships `css/` and `js/` in `_site` (the live site returned 404 for both after the monolith split) and runs HTML validation plus episode-data validation before building
 - Extract inline `EPISODES_DATA` into `js/episodes.js`; CSP now uses `script-src 'self'` (no `'unsafe-inline'`), plus `base-uri 'none'`, `object-src 'none'`, `form-action 'none'`, `upgrade-insecure-requests`; `style-src` drops `'unsafe-inline'`

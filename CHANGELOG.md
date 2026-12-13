@@ -73,6 +73,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `js/categories.js`: segment category rules extracted from `js/app.js` / `js/about.js` into one shared module (eliminates the copy that had to be kept in sync by hand)
 
+### Fixed
+- UI polish: removed the redundant extra rule at the bottom of the masthead; the About page skip-link target is now focusable (`tabindex="-1"`); segment-list updates are announced (`aria-live`); seek buttons carry screen-reader labels; the search region uses `<search>`; `scroll-padding-bottom` keeps keyboard-focused content clear of the fixed player bar; expanded-player show/hide collapsed to one `collapsed` class plus `aria-expanded` (the `hidden` attribute is no longer juggled alongside it)
+
 ### Changed
 - Startup state restore now validates the expanded-panel toggle the same guarded way as the rest of `localStorage`
 

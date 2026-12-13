@@ -26,10 +26,10 @@
       <img class="brand-logo" src="podcast.png" alt="" width="40" height="40">
       <span class="brand-word">Second Date<br>Update</span>
     </a>
-    <div class="search-box" role="search">
+    <search class="search-box" aria-label="Search episodes">
       <span class="material-icons" aria-hidden="true">search</span>
       <input type="search" id="searchInput" placeholder="Search episodes…" aria-label="Search episodes">
-    </div>
+    </search>
     <nav class="masthead-nav" aria-label="Site">
       <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch color theme" title="Switch color theme">
         <span class="material-icons" aria-hidden="true">dark_mode</span>
@@ -122,7 +122,7 @@
   </div>
 
   <!-- Expanded controls (seek, volume, speed, time) -->
-  <div class="player-expanded" id="playerExpandedContent" hidden>
+  <div class="player-expanded" id="playerExpandedContent">
     <div class="expanded-grid">
       <!-- Seek controls -->
       <div class="seek-section">

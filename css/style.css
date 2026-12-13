@@ -55,6 +55,8 @@
     background: var(--paper);
     accent-color: var(--crimson);
     scrollbar-color: light-dark(#8d8471, #57503f) var(--paper);
+    /* Keep keyboard-focused content clear of the fixed player bar (WCAG 2.4.11). */
+    scroll-padding-bottom: max(6rem, env(safe-area-inset-bottom, 0px));
   }
 
   /* Cross-document view transitions (MPA fade); ignored where unsupported. */
@@ -132,12 +134,7 @@
     border-top: 1px solid var(--rule);
     background: var(--paper);
   }
-  .masthead::after {
-    content: "";
-    display: block;
-    border-bottom: 1px solid var(--rule-strong);
-    margin-top: 2px;
-  }
+
   .masthead-top {
     max-width: var(--container);
     margin: 0 auto;
@@ -917,7 +914,7 @@
       min-width: 0;
     }
     .player-expanded {
-      display: block !important;
+      display: block;
       border-top: none;
       padding-top: 0;
       flex: 0 1 auto;

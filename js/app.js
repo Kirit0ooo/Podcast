@@ -497,14 +497,14 @@
   });
 
   const SEEK_BUTTONS = [
-    { offset: -180, label: '−3m', priority: 4, icon: 'replay' },
-    { offset: -120, label: '−2m', priority: 3, icon: 'replay' },
-    { offset: -60,  label: '−60s', priority: 2, icon: 'replay' },
-    { offset: -30,  label: '−30s', priority: 1, icon: 'replay' },
-    { offset: 30,   label: '+30s', priority: 1, icon: 'forward' },
-    { offset: 60,   label: '+1m',  priority: 2, icon: 'forward' },
-    { offset: 120,  label: '+2m',  priority: 3, icon: 'forward' },
-    { offset: 180,  label: '+3m',  priority: 4, icon: 'forward' },
+    { offset: -180, label: '−3m', aria: 'Seek back 3 minutes', priority: 4, icon: 'replay' },
+    { offset: -120, label: '−2m', aria: 'Seek back 2 minutes', priority: 3, icon: 'replay' },
+    { offset: -60,  label: '−60s', aria: 'Seek back 1 minute', priority: 2, icon: 'replay' },
+    { offset: -30,  label: '−30s', aria: 'Seek back 30 seconds', priority: 1, icon: 'replay' },
+    { offset: 30,   label: '+30s', aria: 'Seek forward 30 seconds', priority: 1, icon: 'forward' },
+    { offset: 60,   label: '+1m',  aria: 'Seek forward 1 minute', priority: 2, icon: 'forward' },
+    { offset: 120,  label: '+2m',  aria: 'Seek forward 2 minutes', priority: 3, icon: 'forward' },
+    { offset: 180,  label: '+3m',  aria: 'Seek forward 3 minutes', priority: 4, icon: 'forward' },
   ];
 
 function createSeekButtons() {
@@ -519,6 +519,7 @@ function createSeekButtons() {
       const el = document.createElement('button');
       el.className = 'seek-btn';
       el.dataset.seek = btn.offset;
+      el.setAttribute('aria-label', btn.aria);
       const iconSpan = document.createElement('span');
       iconSpan.className = 'material-icons';
       iconSpan.textContent = btn.icon;
@@ -905,7 +906,6 @@ function initProgressBar() {
 
   function setPlayerExpanded(expanded, moveFocus = true) {
     playerBar.classList.toggle('collapsed', !expanded);
-    if (playerExpanded) playerExpanded.hidden = !expanded;
     playerToggle?.setAttribute('aria-expanded', String(expanded));
     storageSet(STORAGE_EXPANDED, String(expanded));
     if (!moveFocus) return;

@@ -339,7 +339,7 @@
     const categoryBarNarrow = document.getElementById('categoryBarNarrow');
     
     // Wide: buttons
-    categoryBarWide.innerHTML = '';
+    categoryBarWide.replaceChildren();
     for (const cat of categories) {
       const btn = document.createElement('button');
       btn.classList.add('cat-btn');
@@ -379,7 +379,7 @@
     }
     
     // Narrow: select
-    categoryBarNarrow.innerHTML = '';
+    categoryBarNarrow.replaceChildren();
     for (const cat of categories) {
       const opt = document.createElement('option');
       opt.value = cat;
@@ -410,7 +410,7 @@
     updateFilteredEpisodes();
     const filtered = currentFilteredEpisodes;
     announceResults(filtered.length, allEpisodes.length);
-    container.innerHTML = '';
+    container.replaceChildren();
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'no-results';
@@ -508,7 +508,7 @@
   ];
 
 function createSeekButtons() {
-    seekGroup.innerHTML = '';
+    seekGroup.replaceChildren();
     const width = window.innerWidth;
     let maxPriority = 1;
     if (width >= 768) maxPriority = 4;
@@ -810,7 +810,7 @@ function initProgressBar() {
       }
     } catch (err) {
       console.error(err);
-      container.innerHTML = '';
+      container.replaceChildren();
       const msg = document.createElement('div');
       msg.className = 'status-message';
       msg.textContent = 'Could not load episodes';

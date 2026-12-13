@@ -9,6 +9,25 @@ const fs = require('fs');
 // All episode audio is served directly from the host's CDN (tracking redirects removed).
 const ALLOWED_HOSTS = new Set(['traffic.omny.fm']);
 
+// Keys the player actually reads from each episode object. Anything else is
+// rejected to keep the data surface bounded and predictable.
+const ALLOWED_EPISODE_KEYS = new Set([
+  'title',
+  'audio_url',
+  'artwork_url',
+  'pub_date',
+  'duration',
+]);
+
+// Defensive caps so a malicious or corrupt feed can't blow up memory or the DOM.
+const MAX_EPISODES = 10_000;
+const MAX_FIELD_LENGTH = {
+  title: 500,
+  audio_url: 2000,
+  artwork_url: 2000,
+  pub_date: 100,
+};
+
 function validateEpisodes(source) {
   const errors = [];
   const match = source.match(/EPISODES_DATA\s*=\s*(\[[\s\S]*?\]);\s*$/m);
@@ -27,13 +46,23 @@ function validateEpisodes(source) {
     errors.push('EPISODES_DATA must be a non-empty array');
     return { ok: false, errors };
   }
+  if (data.length > MAX_EPISODES) {
+    errors.push('EPISODES_DATA exceeds cap of ' + MAX_EPISODES + ' entries (has ' + data.length + ')');
+    return { ok: false, errors };
+  }
 
   const seenUrls = new Set();
   data.forEach((ep, i) => {
     const where = `episode[${i}]${ep && ep.title ? ` (${String(ep.title).slice(0, 60)})` : ''}`;
-    if (!ep || typeof ep !== 'object') {
+    if (!ep || typeof ep !== 'object' || Array.isArray(ep)) {
       errors.push(`${where}: not an object`);
       return;
+    }
+    // Reject unknown keys — lock the schema down.
+    for (const key of Object.keys(ep)) {
+      if (!ALLOWED_EPISODE_KEYS.has(key)) {
+        errors.push(`${where}: unknown key "${key}"`);
+      }
     }
     for (const key of ['title', 'audio_url', 'pub_date', 'duration']) {
       if (ep[key] === undefined || ep[key] === null || String(ep[key]).trim() === '') {
@@ -42,6 +71,12 @@ function validateEpisodes(source) {
     }
     if (typeof ep.title === 'string' && ep.title.trim() === '') {
       errors.push(`${where}: title is blank`);
+    }
+    // Per-field length caps.
+    for (const [key, max] of Object.entries(MAX_FIELD_LENGTH)) {
+      if (typeof ep[key] === 'string' && ep[key].length > max) {
+        errors.push(`${where}: ${key} exceeds ${max} characters`);
+      }
     }
     try {
       const url = new URL(ep.audio_url);
@@ -53,6 +88,20 @@ function validateEpisodes(source) {
       seenUrls.add(url.href);
     } catch {
       errors.push(`${where}: audio_url is not a valid URL: ${ep.audio_url}`);
+    }
+    // artwork_url is optional; if present it must be https on an allowed host.
+    if (ep.artwork_url !== undefined && ep.artwork_url !== null && String(ep.artwork_url).trim() !== '') {
+      try {
+        const artworkUrl = new URL(ep.artwork_url);
+        if (artworkUrl.protocol !== 'https:') {
+          errors.push(`${where}: artwork_url is not https: ${ep.artwork_url}`);
+        }
+        if (!ALLOWED_HOSTS.has(artworkUrl.hostname)) {
+          errors.push(`${where}: artwork_url host not allowlisted: ${artworkUrl.hostname}`);
+        }
+      } catch {
+        errors.push(`${where}: artwork_url is not a valid URL: ${ep.artwork_url}`);
+      }
     }
     if (Number.isNaN(Date.parse(ep.pub_date))) {
       errors.push(`${where}: unparseable pub_date: ${ep.pub_date}`);

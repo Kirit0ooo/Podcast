@@ -1,5 +1,4 @@
 // Tests for validate-episodes.js. Run: node scripts/validate-episodes.test.js
-const assert = require('assert');
 const { validateEpisodes } = require('./validate-episodes');
 
 const wrap = (arr) => `const EPISODES_DATA = ${JSON.stringify(arr)};\nwindow.EPISODES_DATA = EPISODES_DATA;\n`;
@@ -20,6 +19,11 @@ const cases = [
   ['unparseable pub_date fails', wrap([{ ...validEp, pub_date: 'not-a-date' }]), false],
   ['non-numeric duration fails', wrap([{ ...validEp, duration: 'soon' }]), false],
   ['duplicate audio_url fails', wrap([validEp, validEp]), false],
+  ['unknown key rejected', wrap([{ ...validEp, foo: 'bar' }]), false],
+  ['artwork_url optional ok', wrap([{ ...validEp, artwork_url: 'https://traffic.omny.fm/art.jpg' }]), true],
+  ['artwork_url bad host rejected', wrap([{ ...validEp, artwork_url: 'https://evil.example.com/art.jpg' }]), false],
+  ['title too long rejected', wrap([{ ...validEp, title: 'x'.repeat(501) }]), false],
+  ['too many entries rejected', wrap(Array(10001).fill(validEp)), false],
 ];
 
 let failures = 0;

@@ -55,5 +55,3 @@ PI_LOCAL_COMMIT_AND_MERGE.md
 AGENTS.md
 CODEOWNERS
 
-# GitHub branch protection rulesets (live in repo settings, not in git)
-podcast-default-branch-ruleset.json

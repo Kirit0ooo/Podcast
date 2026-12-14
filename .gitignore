@@ -1,8 +1,14 @@
 # Dependencies
 node_modules/
 
-# IDE
+# Dependency and package caches
+.npm/
+.cache/
+
+# IDE / editors
 .idea/
+.vscode/
+*.code-workspace
 *.swp
 *.swo
 *~
@@ -10,28 +16,44 @@ node_modules/
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Build outputs
 out/
 _site/
+dist/
+build/
 
 # Test artifacts
 test-results/
 playwright-report/
-
-# Pi-lens diagnostic seed artifacts (tooling output, not source)
-js/info/exclude
+playwright/.cache/
+coverage/
+.nyc_output/
 
 # Logs
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Environment
 .env
 .env.local
 .env.*.local
 
+# Generated / merge conflict artifacts
+*.orig
+*.rej
+
+# Pi-lens diagnostic seed artifacts (tooling output, not source)
+js/info/exclude
+
 # Local agent config (not for remote)
 PI_LOCAL_COMMIT_AND_MERGE.md
 AGENTS.md
 CODEOWNERS
+
+# GitHub branch protection rulesets (live in repo settings, not in git)
+podcast-default-branch-ruleset.json

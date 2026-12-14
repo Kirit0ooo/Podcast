@@ -967,6 +967,7 @@
   /* ============ Desktop: one media row, expanded panel inline ============ */
   @media (min-width: 768px) {
     .player-toggle { display: none !important; }
+    .ctrl-btn-icon { display: inline-flex; }
     .player-bar {
       flex-direction: row;
       align-items: center;
@@ -996,28 +997,149 @@
     .player-message { bottom: calc(5.5rem + var(--safe-bottom)); }
   }
 
-  /* ============ Mobile: column stack, toggle reveals drawer ============ */
+  /* ============ Mobile: compact collapsed row + expandable drawer ============ */
   @media (max-width: 767px) {
-    .player-toggle { display: inline-flex; }
-    .player-main { gap: 0.5rem; }
+    .player-bar {
+      flex-direction: column;
+      gap: 0;
+      padding: 0.4rem calc(0.7rem + var(--safe-left)) 0.45rem calc(0.7rem + var(--safe-right));
+      padding-bottom: calc(0.45rem + var(--safe-bottom));
+    }
+
+    .player-main {
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    /* Collapsed top row: artwork | track title | play/pause | toggle */
     .player-top {
-      gap: 0.7rem;
-      flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      flex-wrap: nowrap;
     }
-    .player-main .now-playing { flex: 0 0 auto; }
-    .player-main .progress-section { width: 100%; }
-    .player-toggle { align-self: flex-end; margin-inline-start: 0; }
-    .player-expanded {
-      border-top: none;
-      padding-top: 0;
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+      flex: 1 1 auto;
     }
+
+    .track-artwork {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .track-info { min-width: 0; }
+
+    .track-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+    }
+
+    .track-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex: 0 0 auto;
+    }
+
+    /* Play/pause is the primary action in the collapsed row — make it generous. */
+    .ctrl-btn-play {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+    }
+
+    /* Prev/next live in the expanded drawer on mobile; keep the collapsed row compact. */
+    .ctrl-btn-icon { display: none; }
+
+    .progress-section {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .progress-bar-container { height: 6px; }
+
+    .player-toggle {
+      display: inline-flex;
+      width: 40px;
+      height: 40px;
+      min-width: var(--touch);
+      min-height: var(--touch);
+      align-self: flex-start;
+      margin-top: 0.05rem;
+    }
+
+    /* Expanded drawer — full width, stacked controls with big touch targets. */
     .player-bar:not(.collapsed) .player-expanded { display: block; width: 100%; }
     .player-bar.collapsed .player-expanded { display: none; }
-    .expanded-grid { grid-template-columns: 1fr; gap: 0.6rem; }
-    .extra-controls { justify-content: center; flex-direction: column; align-items: stretch; gap: 0.7rem; }
-    .time-info { justify-content: center; gap: 0.8rem; }
-    .volume-control { justify-content: center; width: 100%; }
-    .volume-slider-wrap { width: 100%; max-width: 220px; }
+
+    .expanded-grid { grid-template-columns: 1fr; gap: 0.55rem; }
+
+    .player-bottom {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .time-info {
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.8rem;
+    }
+
+    .extra-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .volume-control {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .volume-slider-wrap {
+      width: 100%;
+      max-width: none;
+      flex: 1;
+    }
+
+    .speed-control {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .speed-select { flex: 1; }
+
+    .seek-group {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 0.35rem;
+    }
+
+    .player-message {
+      bottom: calc(6.5rem + var(--safe-bottom));
+    }
   }
 }
 

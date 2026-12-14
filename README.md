@@ -67,6 +67,12 @@ python3 -m http.server 8000
 
 To refresh the episode list, regenerate the `EPISODES_DATA` array in `js/episodes.js` from your source data (each entry needs `title`, `audio_url`, `pub_date`, `duration`). Run `npm run check:episodes` to validate it, then redeploy. Audio URLs must point at `https://traffic.omny.fm/` (the validator enforces this allowlist).
 
+## Versioning
+
+Releases follow [Semantic Versioning](https://semver.org/) with [Keep a Changelog](https://keepachangelog.com/) entries in `CHANGELOG.md`. Because this is a static site on GitHub Pages with no build step, the release version is the deployment identity: `vX.Y.Z` corresponds 1:1 to the `main` commit that introduced it (auto-deployed by `.github/workflows/pages.yml`), and the live site at any moment matches the `version` field in `package.json` at HEAD.
+
+The version lives in exactly two places, kept in lockstep in the same commit: `package.json` → `version`, and the newest `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md`. Every change on `main` is cut as a dated release — entries never linger under `[Unreleased]`. Bump MINOR for features, PATCH for fixes/docs, MAJOR for breaking changes (full protocol in `AGENTS.md` Section 17).
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Kirit0ooo.

@@ -97,7 +97,7 @@ Every file below is part of this repository. Agents must know each file's purpos
 | `scripts/validate-episodes.test.js` | Unit tests for `validate-episodes.js` (dependency-free Node) | Yes |
 | `tests/render-check.spec.js` | Playwright render smoke tests (index.html + about.html) | Yes |
 | `playwright.config.js` | Playwright configuration — Chromium, local dev server on port 8000 | Yes |
-| `package.json` | Dependency manifest, npm scripts, engines (Node ^22.22.0 or >= 24.8.0) | Yes |
+| `package.json` | Dependency manifest, npm scripts, engines (Node ^22.22.0 or >= 24.8.0), and the release `version` — lockstep with the newest CHANGELOG.md heading (Section 17) | Yes |
 | `package-lock.json` | Lockfile — regenerated with `npm install`; committed with dependency changes | Yes |
 | `Makefile` | Build commands — install, validate, lint, dev, test, clean | Yes |
 | `.github/workflows/ci.yml` | CI — Node 22, `npm ci`, HTML validation, episode validation, tests, `npm audit` | Yes |
@@ -107,7 +107,7 @@ Every file below is part of this repository. Agents must know each file's purpos
 | `.gitignore` | Git ignore — node_modules, IDE, OS files, build outputs, test artifacts, logs, `.env` | Yes |
 | `LICENSE` | MIT license text | No (do not modify) |
 | `README.md` | User-facing documentation — features, tech stack, structure, running locally, updating episodes | Yes |
-| `CHANGELOG.md` | Version history — Keep a Changelog format, SemVer | Yes |
+| `CHANGELOG.md` | Version history — Keep a Changelog, SemVer; newest `## [X.Y.Z] - YYYY-MM-DD` heading must match `package.json` `version` (Section 17) | Yes |
 | `SECURITY.md` | Security policy — vulnerability reporting, security model, known limitations | Yes |
 | `podcast.png` | Favicon / app icon (binary asset) | No (regenerate only if redesigning brand) |
 | `PI_LOCAL_COMMIT_AND_MERGE.md` | Pi agent operating guide — safe local commits and branch integration | Yes |
@@ -202,25 +202,27 @@ npm test                       # validate + episode checks + validator unit test
 
 ## 7. Making Changes (mandatory workflow)
 
+**Every subsection below ends with the same release step (Section 17): the change, its `CHANGELOG.md` entry under a dated `## [X.Y.Z] - YYYY-MM-DD` heading, and the `package.json` version bump are staged and committed together. `[Unreleased]` never survives a commit.**
+
 ### 7.1 Bug fixes
 1. Verify the issue first (reproduce it).
 2. Fix the root cause in the relevant file (`index.html` / `about.html` / `js/app.js` / `js/about.js` / `js/categories.js` / `js/theme.js` / `css/style.css`).
 3. Run `npm test`.
-4. Update `CHANGELOG.md` under `[Unreleased]` → `Fixed`.
+4. Cut the release (Section 17): add the entry under `Fixed` in a dated `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md` and bump `version` in `package.json` to match.
 
 ### 7.2 Feature additions
 1. Ensure they fit the no-build-step static philosophy (one HTML page per route).
 2. Avoid adding dependencies.
 3. Implement in the relevant files (see file inventory above).
 4. Run `npm test`.
-5. Update `README.md` and `CHANGELOG.md`.
+5. Update `README.md`, then cut the release: dated heading in `CHANGELOG.md` + `package.json` version bump (Section 17).
 
 ### 7.3 Episode updates
 1. Regenerate the `EPISODES_DATA` array in `js/episodes.js`.
 2. Each entry needs `title`, `audio_url`, `pub_date`, `duration`; `artwork_url` optional.
 3. Audio URLs must be `https://traffic.omny.fm/` (validator enforces allowlist).
 4. Run `npm run check:episodes`.
-5. Update `CHANGELOG.md`.
+5. Cut the release: dated heading in `CHANGELOG.md` + `package.json` version bump (Section 17).
 
 ### 7.4 CSS changes
 1. Edit `css/style.css` within cascade layers.
@@ -246,7 +248,9 @@ npm test                       # validate + episode checks + validator unit test
 - [ ] Episode data is properly formatted JSON (`npm run check:episodes`)
 - [ ] Validator unit tests pass (`node scripts/validate-episodes.test.js`)
 - [ ] README reflects any new features
-- [ ] CHANGELOG reflects any user-facing changes
+- [ ] CHANGELOG reflects any user-facing changes under a dated release heading — no committed `[Unreleased]`
+- [ ] Release lockstep verified: newest `## [X.Y.Z]` heading in `CHANGELOG.md` === `version` in `package.json`
+- [ ] Essential files updated in the same commit: `CHANGELOG.md` (every change), `README.md` (features), `AGENTS.md` (conventions/files/processes)
 - [ ] Git diff reviewed and staged explicitly (no `git add .`)
 - [ ] Commit message follows conventional commit format
 - [ ] No secrets, private data, or runtime artifacts staged
@@ -272,6 +276,8 @@ Deployed automatically to GitHub Pages via `.github/workflows/pages.yml` on push
 10. Post-deploy smoke check: HTTP 200 for all assets + CSP meta present
 
 **Actions are pinned to full commit SHAs** — do not unpinned or floating tags.
+
+**Versioning note:** because this is a static site with no build artifacts, each release `vX.Y.Z` maps 1:1 to the `main` commit that introduced it (auto-deployed by this workflow). The live site at any moment is exactly the `version` in `package.json` at HEAD — see Section 17.
 
 ---
 
@@ -379,15 +385,18 @@ This is a static, client-only site. No backend, no authentication, no database, 
 9. **Stage explicitly, never `git add .`.** Review every path before staging.
 10. **Conventional commits only.** `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `style:`, `test:`, `ci:`.
 11. **Local Git only.** No push, fetch, pull, or remote sync.
-12. **Update `CHANGELOG.md` for every user-facing change** under `[Unreleased]`.
-13. **Update `README.md` for every feature change.**
-14. **Update this AGENTS.md** when files are added, removed, renamed, or conventions change.
+12. **Cut a dated release for every change.** Add the `CHANGELOG.md` entry under a `## [X.Y.Z] - YYYY-MM-DD` heading (never a committed `[Unreleased]`) and bump `package.json` `version` to the same value in the same commit (Section 17).
+13. **Update `README.md` for every feature change** — in the same commit as the feature.
+14. **Update this AGENTS.md** when files are added, removed, renamed, or conventions/processes change — in the same commit as the change that caused it.
 15. **No secrets in client code.** No credentials, tokens, or personal data in JS/HTML.
 16. **Validate all input.** URLs, `localStorage` values, episode data — everything validated before use.
 17. **Accessibility is required, not optional.** ARIA, focus management, color contrast, touch targets, reduced motion.
 18. **Mobile-first CSS.** Cascade layers, safe-area insets, responsive breakpoints.
 19. **No placeholder comments.** Write complete, runnable code.
 20. **Be honest about verification.** Separate verified from expected; never claim to have run what you did not run.
+21. **Version lockstep (mandatory).** `package.json` `version` and the newest `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md` must be identical at every commit. Verify before committing (Section 17).
+22. **No lingering `[Unreleased]`.** Every commit ships as a dated release; `[Unreleased]` may exist only in an uncommitted working tree while drafting the next entry.
+23. **Essential files travel with the change.** `CHANGELOG.md` (every change), `README.md` (feature changes), `AGENTS.md` (convention/file/process changes) are updated in the same commit as the change they describe — never in a follow-up commit.
 
 ---
 
@@ -401,6 +410,7 @@ Update `AGENTS.md` when:
 - The deployment target or process changes (update Sections 1, 9).
 - A security model detail changes (update Section 12).
 - Accessibility requirements change (update Section 13).
+- The versioning scheme or release procedure changes (update Section 17).
 
 ---
 
@@ -421,6 +431,11 @@ npm run dev   # http://localhost:8000
 
 # Full CI locally
 npm test && npm run audit
+
+# Cut a release (same commit as the change — see Section 17)
+# 1. CHANGELOG.md: [Unreleased] -> [X.Y.Z] - YYYY-MM-DD  (or add a new dated heading)
+# 2. package.json: "version": "X.Y.Z"
+# 3. npm test, then stage CHANGELOG.md + package.json together with the change
 ```
 
 **Repository root:** `/mnt/d/BlueLAN0/Podcast`
@@ -431,3 +446,44 @@ npm test && npm run audit
 **Tests:** `scripts/validate-episodes.test.js`, `tests/render-check.spec.js`
 **CI:** `.github/workflows/ci.yml`
 **Deploy:** `.github/workflows/pages.yml`
+
+---
+
+## 17. Versioning & Release Protocol (mandatory)
+
+### 17.1 The versioning system
+
+This project is a **static site deployed to GitHub Pages with no build step and no server**, so there are no build artifacts to version. The release version itself is the deployment identity:
+
+- Version format: **SemVer `MAJOR.MINOR.PATCH`** (https://semver.org/), recorded in exactly two lockstep locations:
+  1. The `version` field in `package.json` (no `v` prefix).
+  2. The newest `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md` (Keep a Changelog format, newest first, directly under the preamble).
+- These two must be **identical at every commit**. Verify with the Section 8 checklist before committing.
+- `vX.Y.Z` maps **1:1 to the `main` commit that introduced it** — GitHub Pages auto-deploys that commit via `.github/workflows/pages.yml`, so the live site at any moment is exactly the version at HEAD. To reference a specific deployed build, use `vX.Y.Z @ <short-sha>` of the release commit.
+
+### 17.2 Bump rules
+
+Pick the bump from the highest-impact change in the commit (conventional-commit prefix):
+
+| Highest-impact change in the commit | Bump | Example |
+|-------------------------------------|------|---------|
+| `feat:` — new backward-compatible capability | MINOR | 1.1.0 → 1.2.0 |
+| `fix:`, security fix, `chore:`, `style:`, `test:`, `ci:`, `refactor:`, `docs:` (non-breaking) | PATCH | 1.1.0 → 1.1.1 |
+| Breaking change (`BREAKING CHANGE:` footer in the commit body) | MAJOR | 1.1.0 → 2.0.0 |
+
+**Every change is released.** Even docs-only or chore-only commits cut a dated PATCH release — nothing ever lingers under `[Unreleased]`.
+
+### 17.3 Release procedure (same commit as the change)
+
+1. Determine the new version from the bump table.
+2. In `CHANGELOG.md`: if a `## [Unreleased]` section exists, rename it to `## [X.Y.Z] - YYYY-MM-DD` (today's date, ISO 8601). Otherwise insert a new dated heading at the top with this change's entries grouped under `Added` / `Changed` / `Fixed` / `Security` / `Removed` / `Deprecated`.
+3. Set `"version": "X.Y.Z"` in `package.json`.
+4. Run `npm test`.
+5. Stage the change **together with** `CHANGELOG.md` and `package.json` (`git add -- <paths>`) and commit with a conventional message.
+6. Verify lockstep: the newest `## [X.Y.Z]` heading equals `package.json` `version`.
+
+### 17.4 Anti-drift rules
+
+- Never commit a `[Unreleased]` heading — it exists only transiently in the working tree while drafting entries.
+- Never bump one lockstep location without the other.
+- Never defer essential-file updates: `CHANGELOG.md`, `README.md` (features), and `AGENTS.md` (conventions/files/processes) are updated in the same commit as the change they describe.

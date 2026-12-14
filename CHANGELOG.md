@@ -5,9 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-14
 
 ### Added
+- Versioning protocol established: every change on `main` ships as a dated SemVer release, with the `## [X.Y.Z] - YYYY-MM-DD` heading in this file and the `version` field in `package.json` kept in lockstep (see AGENTS.md Section 17). No change may remain under `[Unreleased]` after its commit lands
 - Light/dark color themes: `color-scheme` meta + `light-dark()` tokens on both pages, system-preference default with a masthead toggle to pin a scheme (persisted in `localStorage` via CSP-safe external `js/theme.js`, applied before first paint)
 - Hero cover art on the player page (spins while an episode is playing) with an episode-count tag, plus a scroll-driven hero entrance (progressive enhancement, disabled under reduced motion)
 - Cross-document view transitions between `index.html` and `about.html`

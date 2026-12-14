@@ -397,6 +397,9 @@ This is a static, client-only site. No backend, no authentication, no database, 
 21. **Version lockstep (mandatory).** `package.json` `version` and the newest `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md` must be identical at every commit. Verify before committing (Section 17).
 22. **No lingering `[Unreleased]`.** Every commit ships as a dated release; `[Unreleased]` may exist only in an uncommitted working tree while drafting the next entry.
 23. **Essential files travel with the change.** `CHANGELOG.md` (every change), `README.md` (feature changes), `AGENTS.md` (convention/file/process changes) are updated in the same commit as the change they describe — never in a follow-up commit.
+24. **Check installed capabilities at the start of every task.** Compare the request against the installed skills and extensions (`pi list`); if one clearly fits, load it and follow it, and state the choice. If several fit, choose the most specific. If none fit, say so and continue with built-in tools. If a missing capability would clearly improve the result, recommend `pi install <package>` — never imitate it from memory.
+25. **Report compliance at the start of each response.** State which installed skills or extensions are in use, or that none apply. Never claim a check passed unless it was actually run.
+26. **Ask before any destructive action** (deleting files, force-push). In this repo destructive git operations are forbidden outright — see Section 11.
 
 ---
 
@@ -437,6 +440,17 @@ npm test && npm run audit
 # 2. package.json: "version": "X.Y.Z"
 # 3. npm test, then stage CHANGELOG.md + package.json together with the change
 ```
+
+**Prompt map** (full installed set: `pi list`):
+
+| Task type | Skill |
+| ----------- | ------- |
+| Editing AGENTS.md / CLAUDE.md / skills | `writing-for-agents` |
+| Accessibility audit (WCAG) | `accessibility` |
+| Git workflow, commits, branching | `git-workflow` |
+| Browser/render verification of the player | `browser-qa`, `webapp-testing` |
+| Web research beyond training data | `web_search` / `web_fetch` tools |
+| Reviewing received code feedback or a diff | `receiving-code-review`, `pr-review` |
 
 **Repository root:** `/mnt/d/BlueLAN0/Podcast`
 **Current branch:** `main`

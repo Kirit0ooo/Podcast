@@ -697,10 +697,15 @@ function initProgressBar() {
   function updateVolumeFill() {
     const percent = (volumeSlider.value * 100);
     volumeFill.style.width = `${percent}%`;
+    volumeSlider.setAttribute('aria-valuenow', volumeSlider.value);
+    volumeSlider.setAttribute('aria-valuetext', `${Math.round(percent)}%`);
   }
 
   function updateMuteIcon() {
-    muteBtn.querySelector('.material-icons').textContent = audioPlayer.volume === 0 ? 'volume_off' : 'volume_up';
+    const muted = audioPlayer.volume === 0;
+    muteBtn.querySelector('.material-icons').textContent = muted ? 'volume_off' : 'volume_up';
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
   }
   function applyStoredSpeed() {
     const savedSpeed = parseFloat(storageGet(STORAGE_SPEED));

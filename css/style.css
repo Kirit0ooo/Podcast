@@ -808,26 +808,40 @@
     flex: 0 0 auto;
   }
   .volume-control { display: flex; align-items: center; gap: 0.4rem; }
-  .volume-control button {
+  .volume-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: var(--touch);
-    min-height: var(--touch);
-    background: none;
+    padding: 0;
     border: none;
     border-radius: 50%;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    background: transparent;
     color: var(--player-fg);
     cursor: pointer;
   }
-  .volume-control button:hover { background: rgba(242, 238, 227, 0.12); }
-  .volume-control button .material-icons { font-size: 1.25rem; }
-  .volume-slider-wrap { position: relative; width: 104px; height: 4px; }
+  .volume-btn:hover { background: rgba(242, 238, 227, 0.12); }
+  .volume-btn:active { transform: scale(0.94); }
+  .volume-btn:focus-visible {
+    outline: 3px solid var(--crimson);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
+  .volume-btn .material-icons { font-size: 1.25rem; }
+  .volume-slider-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 110px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+  }
   .volume-control input {
     position: relative;
     z-index: 2;
     width: 100%;
-    height: 20px;
+    height: 4px;
     margin: 0;
     padding: 0;
     appearance: none;
@@ -835,35 +849,44 @@
     background: transparent;
     cursor: pointer;
   }
-  .volume-control input::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(242, 238, 227, 0.5);
+  .volume-control input:focus-visible {
+    outline: 3px solid var(--crimson);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
-  .volume-control input::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 14px;
-    height: 14px;
-    margin-top: -5px;
-    border-radius: 50%;
-    background: var(--player-fg);
-    border: 3px solid var(--crimson);
-  }
+  .volume-control input::-webkit-slider-runnable-track,
   .volume-control input::-moz-range-track {
     height: 4px;
     border-radius: 999px;
-    background: rgba(242, 238, 227, 0.5);
+    background: rgba(242, 238, 227, 0.35);
   }
-  .volume-control input::-moz-range-thumb {
-    width: 9px;
-    height: 9px;
+  .volume-control input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
     border-radius: 50%;
     background: var(--player-fg);
-    border: 3px solid var(--crimson);
+    border: 2px solid var(--crimson);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.1s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .volume-control input::-webkit-slider-thumb { transition: none; }
+  }
+  .volume-control input::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--player-fg);
+    border: 2px solid var(--crimson);
   }
   .volume-fill {
     position: absolute;
-    inset: 0 auto 0 0;
+    top: 50%;
+    left: 0;
+    height: 4px;
+    transform: translateY(-50%);
     z-index: 1;
     border-radius: 999px;
     background: var(--crimson);

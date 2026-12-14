@@ -257,19 +257,50 @@
     position: relative;
     transform: rotate(2.5deg);
   }
-  .hero-cover img {
-    display: block;
+  /* Sound visualizer that replaces the spinning logo while an episode plays.
+     Neobrutalist spectrum: thick black outlines, hard offset shadows, electric
+     blue bars on the paper background, deliberately uneven blocky shapes. */
+  .spectrum {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
     width: clamp(180px, 24vw, 280px);
-    height: auto;
     aspect-ratio: 1;
-    border: 2px solid var(--ink);
+    padding: 8px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
     border-radius: var(--radius);
-    box-shadow: 8px 8px 0 var(--crimson);
+    box-shadow: 8px 8px 0 var(--ink);
     outline: 1px solid var(--rule);
     outline-offset: -1px;
-    background: var(--card);
+    overflow: hidden;
   }
-  body.playing .hero-cover img { animation: spin 7s linear infinite; }
+  .spectrum-bar {
+    flex: 1 1 0;
+    min-height: 25%;
+    background: #0ea5e9;
+    border: 4px solid var(--ink);
+    border-radius: 2px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  /* Irregular bar thickness for a rough, poster-like feel. */
+  .spectrum-bar:nth-child(odd) { border-width: 5px 3px; }
+  .spectrum-bar:nth-child(even) { border-width: 3px 5px; }
+  /* Two deliberately oversized anchor bars. */
+  .spectrum-bar:nth-child(3), .spectrum-bar:nth-child(7) { min-height: 50%; }
+  body.playing .spectrum-bar {
+    animation: spectrum-bounce 0.15s linear infinite alternate;
+  }
+  /* Stagger the bars so they don't all move in lockstep. */
+  body.playing .spectrum-bar:nth-child(2) { animation-delay: 0.03s; }
+  body.playing .spectrum-bar:nth-child(3) { animation-delay: 0.06s; }
+  body.playing .spectrum-bar:nth-child(4) { animation-delay: 0.01s; }
+  body.playing .spectrum-bar:nth-child(5) { animation-delay: 0.07s; }
+  body.playing .spectrum-bar:nth-child(6) { animation-delay: 0.02s; }
+  body.playing .spectrum-bar:nth-child(7) { animation-delay: 0.05s; }
+  body.playing .spectrum-bar:nth-child(8) { animation-delay: 0.04s; }
+  body.playing .spectrum-bar:nth-child(9) { animation-delay: 0.06s; }
+  body.playing .spectrum-bar:nth-child(10) { animation-delay: 0.02s; }
   .hero-cover-tag {
     position: absolute;
     left: 50%;
@@ -516,6 +547,10 @@
   .episode-card.current-playing .play-button { background: var(--crimson); border-color: var(--crimson-dark); }
   .play-button.loading .material-icons { animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spectrum-bounce {
+    0%   { height: 25%; }
+    100% { height: 95%; }
+  }
 
   @container episode-grid (max-width: 300px) {
     .episode-title { font-size: 0.95rem; }
@@ -1135,6 +1170,6 @@
     .skip-link { transition: none; }
     @view-transition { navigation: none; }
     .hero-copy > * { animation: none !important; }
-    body.playing .hero-cover img { animation: none !important; }
+    .spectrum-bar { animation: none !important; }
   }
 }

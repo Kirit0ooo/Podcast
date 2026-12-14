@@ -6,6 +6,23 @@
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (!meta) return;
 
+  // Keep the browser chrome (address bar etc.) toned to the active scheme.
+  const themeColorMeta =
+    document.querySelector('meta[name="theme-color"]') || (() => {
+      const el = document.createElement('meta');
+      el.name = 'theme-color';
+      document.head.append(el);
+      return el;
+    })();
+
+  function themeColor() {
+    return currentScheme() === 'dark' ? '#17140f' : '#f2eee3';
+  }
+
+  function applyThemeColor() {
+    themeColorMeta.setAttribute('content', themeColor());
+  }
+
   function storedScheme() {
     try {
       const v = window.localStorage.getItem(STORAGE_KEY);
@@ -22,6 +39,7 @@
   function applyMeta() {
     const saved = storedScheme();
     meta.setAttribute('content', saved || 'light dark');
+    applyThemeColor();
   }
 
   function currentScheme() {

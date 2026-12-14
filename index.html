@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2eee3">
   <script src="js/theme.js"></script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src https://traffic.omny.fm https://*.tritondigital.com; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
   <title>Second Date Update · Brooke &amp; Jeffrey</title>
@@ -26,10 +27,10 @@
       <img class="brand-logo" src="podcast.png" alt="" width="40" height="40">
       <span class="brand-word">Second Date<br>Update</span>
     </a>
-    <search class="search-box" aria-label="Search episodes">
+    <div class="search-box" role="search">
       <span class="material-icons" aria-hidden="true">search</span>
-      <input type="search" id="searchInput" placeholder="Search episodes…" aria-label="Search episodes">
-    </search>
+      <input type="search" id="searchInput" name="q" autocomplete="off" placeholder="Search episodes…" aria-label="Search episodes">
+    </div>
     <nav class="masthead-nav" aria-label="Site">
       <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch color theme" title="Switch color theme">
         <span class="material-icons" aria-hidden="true">dark_mode</span>

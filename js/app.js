@@ -358,6 +358,7 @@
       }
       const iconSpan = document.createElement('span');
       iconSpan.className = 'material-icons';
+      iconSpan.setAttribute('aria-hidden', 'true');
       iconSpan.textContent = icon;
       btn.append(iconSpan, document.createTextNode(` ${label}`));
       if (cat === activeCat) {
@@ -438,6 +439,7 @@
       badge.className = 'category-badge';
       const iconSpan = document.createElement('span');
       iconSpan.className = 'material-icons';
+      iconSpan.setAttribute('aria-hidden', 'true');
       iconSpan.textContent = catInfo.icon;
       badge.append(iconSpan, document.createTextNode(` ${catInfo.name}`));
 
@@ -472,6 +474,7 @@
       playBtn.setAttribute('aria-label', `Play episode: ${ep.title}`);
       const playIcon = document.createElement('span');
       playIcon.className = 'material-icons';
+      playIcon.setAttribute('aria-hidden', 'true');
       playIcon.textContent = 'play_circle';
       playBtn.append(playIcon, document.createTextNode(' Play'));
 
@@ -522,6 +525,7 @@ function createSeekButtons() {
       el.setAttribute('aria-label', btn.aria);
       const iconSpan = document.createElement('span');
       iconSpan.className = 'material-icons';
+      iconSpan.setAttribute('aria-hidden', 'true');
       iconSpan.textContent = btn.icon;
       el.append(iconSpan, document.createTextNode(` ${btn.label}`));
       el.addEventListener('click', () => {

@@ -92,7 +92,7 @@
 
   h1, h2, h3 { margin: 0; }
 
-  button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  button { font-family: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
   :focus-visible {
     outline: 3px solid var(--crimson);

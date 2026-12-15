@@ -105,6 +105,7 @@ Every file below is part of this repository. Agents must know each file's purpos
 | `scripts/validate-episodes.test.js` | Unit tests for `validate-episodes.js` (dependency-free Node) | Yes |
 | `scripts/validate-urls.test.js` | Unit tests for runtime URL validation (`isAllowedAudioUrl`, `isSafeAssetPath`) | Yes |
 | `scripts/url-validation.js` | Shared pure URL-validation helpers (no DOM deps) | Yes |
+| `scripts/verify-deployed-imports.js` | CI guard — asserts every JS import resolves to a file deployed to `_site/` | Yes |
 | `scripts/validate-feed.js` | Structural checks for feed.xml and sitemap.xml | Yes |
 | `tests/render-check.spec.js` | Playwright render smoke tests (all 5 pages) | Yes |
 | `playwright.config.js` | Playwright configuration — Chromium, local dev server on port 8000 | Yes |
@@ -283,7 +284,7 @@ Deployed automatically to GitHub Pages via `.github/workflows/pages.yml` on push
 4. `node scripts/validate-episodes.test.js`
 5. `node scripts/validate-urls.test.js`
 6. `npm audit --audit-level=high`
-7. Build `_site/` with `index.html`, `about.html`, `404.html`, `podcast.png`, `css/`, `js/`, `data/`, `assets/`, `about/`, `episodes/`, `feed.xml`, `sitemap.xml`, `robots.txt`
+7. Build `_site/` with `index.html`, `about.html`, `404.html`, `podcast.png`, `css/`, `js/`, `data/`, `assets/`, `scripts/`, `about/`, `episodes/`, `feed.xml`, `sitemap.xml`, `robots.txt`
 8. Verify build output files exist
 9. Upload artifact via `actions/upload-pages-artifact@v3`
 10. Deploy via `actions/deploy-pages@v4`

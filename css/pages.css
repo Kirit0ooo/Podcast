@@ -85,12 +85,16 @@
   .spectrum-bar:nth-child(3n) { min-height: 45%; }
   .spectrum-bar:nth-child(4n) { min-height: 70%; }
   .spectrum-bar:nth-child(5n) { min-height: 30%; }
-  body.playing .spectrum-bar {
-    animation: spectrum-bounce 300ms ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: no-preference) {
+    body.playing .spectrum-bar {
+      animation: spectrum-bounce 300ms ease-in-out infinite alternate;
+    }
+    .spectrum-bar:nth-child(2n) { animation-delay: 60ms; }
+    .spectrum-bar:nth-child(3n) { animation-delay: 120ms; }
+    .spectrum-bar:nth-child(5n) { animation-delay: 30ms; }
   }
-  .spectrum-bar:nth-child(2n) { animation-delay: 60ms; }
-  .spectrum-bar:nth-child(3n) { animation-delay: 120ms; }
-  .spectrum-bar:nth-child(5n) { animation-delay: 30ms; }
+
   @keyframes spectrum-bounce {
     from { transform: scaleY(0.35); }
     to { transform: scaleY(1); }

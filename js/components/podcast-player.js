@@ -225,7 +225,7 @@ class PodcastPlayer extends HTMLElement {
   }
 
   /** Load and play an episode object {id,title,audioUrl,image,...}. */
-  loadEpisode(ep, { autoplay = true } = {}) {
+  loadEpisode(ep, { autoplay = true, quiet = false } = {}) {
     if (!ep || !isAllowedAudioUrl(ep.audioUrl || '')) {
       this.#setStatus('Cannot play this episode — invalid source.', true);
       return;
@@ -242,7 +242,9 @@ class PodcastPlayer extends HTMLElement {
     if (ep.image && !ep.image.startsWith('/') && /^[a-z0-9._/-]+$/i.test(ep.image) && !ep.image.includes('..')) {
       this.#els.art.src = new URL(`../../${ep.image}`, import.meta.url).href;
     }
-    this.#setStatus('Loading episode…');
+    if (!quiet) {
+      this.#setStatus('Loading episode…');
+    }
     if (autoplay) {
       this.#audio.play().catch(() => {
         this.#setStatus('Tap play to start the episode.');
@@ -295,7 +297,7 @@ class PodcastPlayer extends HTMLElement {
     const id = saved && saved.id;
     const ep = this.#episodes.find((e) => e.id === id);
     if (ep) {
-      this.loadEpisode(ep, { autoplay: false });
+      this.loadEpisode(ep, { autoplay: false, quiet: true });
       if (saved.playing === true) {
         this.#audio.play().catch(() => this.#setStatus('Tap play to resume the episode.'));
       }

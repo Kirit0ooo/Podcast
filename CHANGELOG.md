@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-15
+
+### Fixed
+- Deploy: `pages.yml` now ships `scripts/` into `_site/` so runtime modules (`js/episodes.js`, `js/components/podcast-player.js`) can import `scripts/url-validation.js` in production — the live site was stuck on "Loading…" because the helper 404ed and killed the ES module graph before `boot()` ran
+- CI: add an import-integrity guard (`scripts/verify-deployed-imports.js`) to the Pages build that asserts every JS import resolves to a deployed file under `_site/`, plus `scripts/url-validation.js` to the post-deploy smoke-check path list, so a missing `scripts/` can never ship silently again
+- Accessibility: gate the active-player `spectrum-bounce` animation behind `prefers-reduced-motion: no-preference` in `css/pages.css` so reduced motion disables all animation
+- Performance: `js/app.js` `boot()` skips the `loadEpisodes()`/`loadSite()` fetch on the 404 page, which renders no episode data
+- Consistency: add `media-src https://traffic.omny.fm` to `404.html` CSP to match the other pages; `podcast-player.restore()` now loads the saved session quietly (`quiet: true`) so the "Loading episode…" status no longer flickers on restore
+
 ## [2.0.4] - 2026-12-15
 
 ### Fixed

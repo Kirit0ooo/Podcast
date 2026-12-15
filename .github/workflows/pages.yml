@@ -55,7 +55,7 @@ jobs:
           mkdir -p _site
           cp index.html about.html 404.html podcast.png _site/
           cp feed.xml sitemap.xml robots.txt _site/
-          cp -r css js data assets about episodes _site/
+          cp -r css js data assets about episodes scripts _site/
 
       - name: Verify build output
         run: |
@@ -75,6 +75,10 @@ jobs:
           test -f _site/js/components/podcast-player.js
           test -f _site/data/episodes.json
           test -f _site/data/site.json
+          test -f _site/scripts/url-validation.js
+
+      - name: Verify deployed JS imports resolve to deployed files
+        run: node scripts/verify-deployed-imports.js _site/
 
       # actions/configure-pages v5.0.0
       - name: Setup Pages
@@ -120,6 +124,7 @@ jobs:
           set -eu
           paths=" about/ episodes/ 404.html feed.xml sitemap.xml robots.txt \
                   css/tokens.css js/app.js js/components/podcast-player.js \
+                  scripts/url-validation.js \
                   data/episodes.json data/site.json \
                   assets/podcast.png podcast.png"
           for path in "" $paths; do

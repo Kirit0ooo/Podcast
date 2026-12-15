@@ -51,6 +51,10 @@ async function boot(attempt = 0) {
   const page = document.body.dataset.page || 'home';
   const playerEl = document.querySelector('podcast-player');
 
+  // The 404 page renders no episode data — skip the fetch entirely to avoid
+  // loading the 1,489-episode JSON on every missing-page hit.
+  if (page === '404') return;
+
   let episodes = [];
   let site = null;
   try {

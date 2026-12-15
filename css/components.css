@@ -334,6 +334,7 @@
     background: transparent;
     color: var(--ink);
     cursor: pointer;
+    overflow: hidden;
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
   .pbtn:hover { background: var(--accent-soft); color: var(--accent-text); }

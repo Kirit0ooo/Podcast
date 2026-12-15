@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.9] - 2026-12-15
+
+### Fixed
+- Player bar: removed the redundant `−15`/`+15` text from the back/forward 15-second transport buttons (their `aria-label` already conveys the action) so the button circles no longer overflow and collide with the now-playing episode title at narrow/mobile widths; added `overflow: hidden` to `.pbtn` as defense-in-depth. Desktop rendering is unaffected.
+
 ## [2.0.8] - 2026-12-15
 
 ### Changed

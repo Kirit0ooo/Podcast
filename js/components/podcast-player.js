@@ -97,9 +97,9 @@ class PodcastPlayer extends HTMLElement {
       return b;
     };
     const prevBtn = mkBtn('prev', 'Previous episode');
-    const backBtn = mkBtn('back15', 'Back 15 seconds', '−15');
+    const backBtn = mkBtn('back15', 'Back 15 seconds');
     const playBtn = mkBtn('play', 'Play or pause', '', 'pbtn pbtn-play');
-    const fwdBtn = mkBtn('fwd15', 'Forward 15 seconds', '+15');
+    const fwdBtn = mkBtn('fwd15', 'Forward 15 seconds');
     const nextBtn = mkBtn('next', 'Next episode');
 
     // Progress

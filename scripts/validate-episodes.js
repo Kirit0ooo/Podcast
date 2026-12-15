@@ -5,13 +5,18 @@
 const fs = require('fs');
 
 // All episode audio is authored on traffic.omny.fm, but that host issues an
-// HTTP redirect to iheartmedia.mc.tritondigital.com (the actual media host).
-// Both hosts are allowlisted so the validator stays consistent with the CSP
-// media-src directive, which must permit the redirect target the browser loads.
-const ALLOWED_HOSTS = new Set([
-  'traffic.omny.fm',
-  'iheartmedia.mc.tritondigital.com',
-]);
+// HTTP redirect to a media host under mc.tritondigital.com (the actual media
+// host). The redirect target subdomain varies per episode, so the allowlist
+// covers traffic.omny.fm for the authored audioUrl and any
+// mc.tritondigital.com subdomain for the redirect target the browser loads.
+// This stays consistent with the CSP media-src directive.
+const ALLOWED_HOSTS = new Set(['traffic.omny.fm']);
+const ALLOWED_HOST_SUFFIX = '.mc.tritondigital.com';
+
+function isAllowedHost(hostname) {
+  if (ALLOWED_HOSTS.has(hostname)) return true;
+  return hostname === 'mc.tritondigital.com' || hostname.endsWith(ALLOWED_HOST_SUFFIX);
+}
 
 // Locked schema — unknown keys are rejected.
 const ALLOWED_EPISODE_KEYS = new Set([
@@ -76,7 +81,7 @@ function validateEpisodes(data) {
     try {
       const url = new URL(ep.audioUrl);
       if (url.protocol !== 'https:') errors.push(`${where}: audioUrl is not https: ${ep.audioUrl}`);
-      if (!ALLOWED_HOSTS.has(url.hostname)) errors.push(`${where}: audioUrl host not allowlisted: ${url.hostname}`);
+      if (!isAllowedHost(url.hostname)) errors.push(`${where}: audioUrl host not allowlisted: ${url.hostname}`);
       if (seenUrls.has(url.href)) errors.push(`${where}: duplicate audioUrl ${url.href}`);
       seenUrls.add(url.href);
     } catch {

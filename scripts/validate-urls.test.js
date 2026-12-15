@@ -18,12 +18,13 @@
     ['valid HTTPS audio URL on approved host', VALID_AUDIO_URL, true],
     ['valid HTTPS audio URL, host uppercase', 'https://TRAFFIC.OMNY.FM/x.mp3', true],
     ['valid HTTPS audio URL on tritondigital redirect host', 'https://iheartmedia.mc.tritondigital.com/OMNY_BROOKEANDJEFFREY1_P/media/d/clips/e73c998e-6e60-432f-8610-ae210140c5b1/b0033a5f-8d6c-46a0-90bd-afb90153a86d/5a120c61-c315-461e-88b8-b4f3010a5a71/audio/direct/t1793377002/FULL_SHOW.mp3?t=1793377002', true],
+    ['valid HTTPS audio URL on numeric tritondigital redirect host (27103)', 'https://27103.mc.tritondigital.com/OMNY_BROOKEANDJEFFREY1_P/media-session/ce71e03e-e559-4b6e-a074-1136a1e03cde/d/clips/e73c998e-6e60-432f-8610-ae210140c5b1/b0033a5f-8d6c-46a0-90bd-afb90153a86d/5a120c61-c315-461e-88b8-b4f3010a5a71/audio/direct/t1793377002/FULL_SHOW.mp3?t=1793377002', true],
 
     // --- invalid (should fail) ---
     ['HTTP protocol rejected', 'http://traffic.omny.fm/x.mp3', false],
     ['wrong host rejected', 'https://evil.example.com/x.mp3', false],
     ['lookalike host rejected', 'https://traffic.omny.fm.evil.com/x.mp3', false],
-    ['other tritondigital subdomain rejected (narrow allowlist)', 'https://other.mc.tritondigital.com/x.mp3', false],
+    ['unrelated mc.tritondigital path rejected', 'https://mc.tritondigital.evil.com/x.mp3', false],
     ['FTP scheme rejected', 'ftp://traffic.omny.fm/x.mp3', false],
     ['malformed string rejected', 'not-a-url', false],
     ['empty value rejected', '', false],

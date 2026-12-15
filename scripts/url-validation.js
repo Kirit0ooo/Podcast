@@ -3,20 +3,25 @@
 // Shared source of truth so runtime validation and tests never diverge.
 
 // All episode audio is authored on traffic.omny.fm, but that host issues an
-// HTTP redirect to iheartmedia.mc.tritondigital.com (the actual media host).
-// Both hosts must be allowlisted: traffic.omny.fm for the authored audioUrl
-// and iheartmedia.mc.tritondigital.com for the redirect target the browser
-// actually loads. CSP media-src mirrors this same two-host set.
-export const ALLOWED_AUDIO_HOSTS = new Set([
-  'traffic.omny.fm',
-  'iheartmedia.mc.tritondigital.com',
-]);
+// HTTP redirect to a media host under mc.tritondigital.com (the actual media
+// host). The redirect target subdomain varies per episode (e.g.
+// iheartmedia.mc.tritondigital.com, 27103.mc.tritondigital.com), so the
+// allowlist covers traffic.omny.fm for the authored audioUrl and any
+// mc.tritondigital.com subdomain for the redirect target the browser loads.
+// CSP media-src mirrors this same allowlist.
+export const ALLOWED_AUDIO_HOSTS = new Set(['traffic.omny.fm']);
+const ALLOWED_AUDIO_HOST_SUFFIX = '.mc.tritondigital.com';
+
+function isAllowedAudioHost(hostname) {
+  if (ALLOWED_AUDIO_HOSTS.has(hostname)) return true;
+  return hostname === 'mc.tritondigital.com' || hostname.endsWith(ALLOWED_AUDIO_HOST_SUFFIX);
+}
 
 /** True only when url is an https:// URL on an allowlisted host. */
 export function isAllowedAudioUrl(url) {
   try {
     const u = new URL(url);
-    return u.protocol === 'https:' && ALLOWED_AUDIO_HOSTS.has(u.hostname);
+    return u.protocol === 'https:' && isAllowedAudioHost(u.hostname);
   } catch {
     return false;
   }

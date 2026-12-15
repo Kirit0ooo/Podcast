@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.7] - 2026-12-15
+
+### Fixed
+- CSP: `media-src` on all pages now allows `https://*.mc.tritondigital.com`, covering the per-episode redirect targets that `traffic.omny.fm` issues for episode audio (e.g. `27103.mc.tritondigital.com`). Previously only `iheartmedia.mc.tritondigital.com` was allowlisted, so episodes redirecting to other `mc.tritondigital.com` subdomains were blocked by CSP media-src and playback failed. The authored `audioUrl` stays on `traffic.omny.fm`; no data changed.
+
 ## [2.0.6] - 2026-12-15
 
 ### Fixed

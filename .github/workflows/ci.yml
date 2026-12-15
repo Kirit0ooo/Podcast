@@ -13,12 +13,14 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+      # actions/checkout v4.1.1
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
         with:
           persist-credentials: false
 
+      # actions/setup-node v4.4.0
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
 
@@ -26,13 +28,23 @@ jobs:
         run: npm ci
 
       - name: Validate HTML
-        run: npx html-validate index.html about.html
+        run: npx html-validate index.html about.html 404.html \
+          about/index.html episodes/index.html
 
       - name: Validate episode data
         run: npm run check:episodes
 
-      - name: Run tests
-        run: node scripts/validate-episodes.test.js
+      - name: Validate feed and sitemap
+        run: npm run check:feed && npm run check:xml
+
+      - name: Run validator unit tests
+        run: node scripts/validate-episodes.test.js && node scripts/validate-urls.test.js
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npx playwright test
 
       - name: Audit dependencies
         run: npm audit --audit-level=high

@@ -23,12 +23,13 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+      # actions/checkout v4.1.1
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
         with:
           persist-credentials: false
 
+      # actions/setup-node v4.4.0
       - name: Setup Node.js
-        # actions/setup-node v4.4.0
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -37,32 +38,47 @@ jobs:
         run: npm ci
 
       - name: Validate HTML
-        run: npx html-validate index.html about.html
+        run: npx html-validate index.html about.html 404.html \
+          about/index.html episodes/index.html
 
       - name: Verify episode data structure
         run: npm run check:episodes
 
+      - name: Verify feed and sitemap
+        run: npm run check:feed && npm run check:xml
+
       - name: Build site
         run: |
           mkdir -p _site
-          cp index.html about.html podcast.png _site/
-          cp -r css js _site/
+          cp index.html about.html 404.html podcast.png _site/
+          cp feed.xml sitemap.xml robots.txt _site/
+          cp -r css js data assets about episodes _site/
 
       - name: Verify build output
         run: |
           test -f _site/index.html
           test -f _site/about.html
+          test -f _site/404.html
+          test -f _site/about/index.html
+          test -f _site/episodes/index.html
+          test -f _site/feed.xml
+          test -f _site/sitemap.xml
+          test -f _site/robots.txt
           test -f _site/podcast.png
-          test -f _site/css/style.css
-          test -f _site/js/categories.js
+          test -f _site/assets/podcast.png
+          test -f _site/assets/icon.svg
+          test -f _site/css/tokens.css
           test -f _site/js/app.js
-          test -f _site/js/about.js
-          test -f _site/js/episodes.js
+          test -f _site/js/components/podcast-player.js
+          test -f _site/data/episodes.json
+          test -f _site/data/site.json
 
+      # actions/configure-pages v5.0.0
       - name: Setup Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+      # actions/upload-pages-artifact v3.0.1
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: _site/
 
@@ -83,9 +99,10 @@ jobs:
       page_url: ${{ steps.deploy.outputs.page_url }}
 
     steps:
+      # actions/deploy-pages v4.0.5
       - name: Deploy to GitHub Pages
         id: deploy
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
 
   verify:
     runs-on: ubuntu-latest
@@ -98,9 +115,10 @@ jobs:
           BASE: ${{ needs.deploy.outputs.page_url }}
         run: |
           set -eu
-          paths=" about.html css/style.css js/categories.js \
-                  js/app.js js/about.js \
-                  js/episodes.js podcast.png"
+          paths=" about/ episodes/ 404.html feed.xml sitemap.xml robots.txt \
+                  css/tokens.css js/app.js js/components/podcast-player.js \
+                  data/episodes.json data/site.json \
+                  assets/podcast.png podcast.png"
           for path in "" $paths; do
             url="${BASE%/}/$path"
             code=$(curl -s -o /dev/null -w '%{http_code}' \

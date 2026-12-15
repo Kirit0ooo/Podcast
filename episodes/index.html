@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0d18">
+  <script src="../js/theme.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src https://traffic.omny.fm; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+  <title>Episode · Second Date Update</title>
+  <meta name="description" content="Listen to a Second Date Update episode free in the browser.">
+  <link rel="canonical" href="https://kirit0ooo.github.io/Podcast/episodes/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Second Date Update">
+  <meta property="og:title" content="Second Date Update">
+  <meta property="og:description" content="Listen free in the browser — no app, no account, no paywall.">
+  <meta property="og:url" content="https://kirit0ooo.github.io/Podcast/episodes/">
+  <meta property="og:image" content="https://kirit0ooo.github.io/Podcast/assets/podcast.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+  <link rel="icon" type="image/png" href="../assets/podcast.png">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script type="application/ld+json" id="ld-episode">
+  {
+    "@context": "https://schema.org",
+    "@type": "PodcastEpisode",
+    "name": "Second Date Update",
+    "partOfSeries": { "@type": "PodcastSeries", "name": "Second Date Update", "url": "https://kirit0ooo.github.io/Podcast/" }
+  }
+  </script>
+  <script type="module" src="../js/app.js"></script>
+</head>
+<body data-page="episode">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<site-nav prefix="../"></site-nav>
+
+<main id="main" tabindex="-1" class="container">
+  <article class="detail" id="detail">
+    <a class="detail-back" href="../index.html#episodes">← All episodes</a>
+    <span class="card-tag" id="detailTag"></span>
+    <h1 id="detailTitle">Loading…</h1>
+    <div class="detail-meta" id="detailMeta"></div>
+    <div class="detail-body" id="detailBody"></div>
+    <noscript>
+      <p class="detail-body">JavaScript is required to play episodes. Enable it, or browse the raw data at <a href="../data/episodes.json">data/episodes.json</a>.</p>
+    </noscript>
+  </article>
+
+  <footer class="site-footer">
+    <p><a href="../index.html">All episodes</a> · <a href="../about/">About the show</a> · <a href="../feed.xml">RSS feed</a></p>
+  </footer>
+</main>
+
+<podcast-player id="player">
+  <audio id="audioPlayer" controls preload="metadata"></audio>
+</podcast-player>
+
+</body>
+</html>

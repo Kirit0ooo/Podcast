@@ -1,56 +1,44 @@
-// Validate js/episodes.js: the inline EPISODES_DATA array must parse and every
-// episode must match the schema the player relies on. Dependency-free.
-//
-// validateEpisodes(source) is the testable core: given file contents it returns
-// { ok, errors }. The CLI block below handles file IO and exit codes.
+// Validate data/episodes.json: the single source of truth for episodes.
+// Dependency-free. validateEpisodes(data) is the testable core; the CLI
+// block reads the file and sets the exit code.
 
 const fs = require('fs');
 
 // All episode audio is served directly from the host's CDN (tracking redirects removed).
 const ALLOWED_HOSTS = new Set(['traffic.omny.fm']);
 
-// Keys the player actually reads from each episode object. Anything else is
-// rejected to keep the data surface bounded and predictable.
+// Locked schema — unknown keys are rejected.
 const ALLOWED_EPISODE_KEYS = new Set([
+  'id',
   'title',
-  'audio_url',
-  'artwork_url',
-  'pub_date',
+  'published',
   'duration',
+  'audioUrl',
+  'audioType',
+  'audioBytes',
+  'image',
+  'summary',
+  'notes',
+  'tags',
 ]);
+const REQUIRED_KEYS = ['id', 'title', 'published', 'duration', 'audioUrl', 'audioType', 'audioBytes', 'image', 'summary', 'notes'];
 
-// Defensive caps so a malicious or corrupt feed can't blow up memory or the DOM.
 const MAX_EPISODES = 10_000;
-const MAX_FIELD_LENGTH = {
-  title: 500,
-  audio_url: 2000,
-  artwork_url: 2000,
-  pub_date: 100,
-};
+const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const DURATION_PATTERN = /^\d+:[0-5]\d:[0-5]\d$/;
 
-function validateEpisodes(source) {
+function validateEpisodes(data) {
   const errors = [];
-  const match = source.match(/EPISODES_DATA\s*=\s*(\[[\s\S]*?\]);\s*$/m);
-  if (!match) {
-    return { ok: false, errors: ['EPISODES_DATA array not found in source'] };
-  }
-
-  let data;
-  try {
-    data = JSON.parse(match[1]);
-  } catch (err) {
-    return { ok: false, errors: [`EPISODES_DATA is not valid JSON: ${err.message}`] };
-  }
-
   if (!Array.isArray(data) || data.length === 0) {
-    errors.push('EPISODES_DATA must be a non-empty array');
-    return { ok: false, errors };
+    return { ok: false, errors: ['episodes must be a non-empty array'] };
   }
   if (data.length > MAX_EPISODES) {
-    errors.push('EPISODES_DATA exceeds cap of ' + MAX_EPISODES + ' entries (has ' + data.length + ')');
+    errors.push(`episodes exceed cap of ${MAX_EPISODES} (has ${data.length})`);
     return { ok: false, errors };
   }
 
+  const seenIds = new Set();
   const seenUrls = new Set();
   data.forEach((ep, i) => {
     const where = `episode[${i}]${ep && ep.title ? ` (${String(ep.title).slice(0, 60)})` : ''}`;
@@ -58,56 +46,52 @@ function validateEpisodes(source) {
       errors.push(`${where}: not an object`);
       return;
     }
-    // Reject unknown keys — lock the schema down.
     for (const key of Object.keys(ep)) {
-      if (!ALLOWED_EPISODE_KEYS.has(key)) {
-        errors.push(`${where}: unknown key "${key}"`);
+      if (!ALLOWED_EPISODE_KEYS.has(key)) errors.push(`${where}: unknown key "${key}"`);
+    }
+    for (const key of REQUIRED_KEYS) {
+      if (ep[key] === undefined || ep[key] === null) errors.push(`${where}: missing ${key}`);
+    }
+    if (typeof ep.id === 'string') {
+      if (!ID_PATTERN.test(ep.id)) errors.push(`${where}: id is not kebab-case: ${ep.id}`);
+      if (seenIds.has(ep.id)) errors.push(`${where}: duplicate id ${ep.id}`);
+      seenIds.add(ep.id);
+    }
+    if (typeof ep.title !== 'string' || ep.title.trim() === '') errors.push(`${where}: title is blank`);
+    if (typeof ep.title === 'string' && ep.title.length > 500) errors.push(`${where}: title exceeds 500 characters`);
+    if (typeof ep.published === 'string') {
+      if (!DATE_PATTERN.test(ep.published) || Number.isNaN(Date.parse(`${ep.published}T00:00:00Z`))) {
+        errors.push(`${where}: published is not a valid YYYY-MM-DD date: ${ep.published}`);
       }
     }
-    for (const key of ['title', 'audio_url', 'pub_date', 'duration']) {
-      if (ep[key] === undefined || ep[key] === null || String(ep[key]).trim() === '') {
-        errors.push(`${where}: missing ${key}`);
-      }
-    }
-    if (typeof ep.title === 'string' && ep.title.trim() === '') {
-      errors.push(`${where}: title is blank`);
-    }
-    // Per-field length caps.
-    for (const [key, max] of Object.entries(MAX_FIELD_LENGTH)) {
-      if (typeof ep[key] === 'string' && ep[key].length > max) {
-        errors.push(`${where}: ${key} exceeds ${max} characters`);
-      }
+    if (typeof ep.duration === 'string' && !DURATION_PATTERN.test(ep.duration)) {
+      errors.push(`${where}: duration is not HH:MM:SS: ${ep.duration}`);
     }
     try {
-      const url = new URL(ep.audio_url);
-      if (url.protocol !== 'https:') errors.push(`${where}: audio_url is not https: ${ep.audio_url}`);
-      if (!ALLOWED_HOSTS.has(url.hostname)) {
-        errors.push(`${where}: audio_url host not allowlisted: ${url.hostname}`);
-      }
-      if (seenUrls.has(url.href)) errors.push(`${where}: duplicate audio_url ${url.href}`);
+      const url = new URL(ep.audioUrl);
+      if (url.protocol !== 'https:') errors.push(`${where}: audioUrl is not https: ${ep.audioUrl}`);
+      if (!ALLOWED_HOSTS.has(url.hostname)) errors.push(`${where}: audioUrl host not allowlisted: ${url.hostname}`);
+      if (seenUrls.has(url.href)) errors.push(`${where}: duplicate audioUrl ${url.href}`);
       seenUrls.add(url.href);
     } catch {
-      errors.push(`${where}: audio_url is not a valid URL: ${ep.audio_url}`);
+      errors.push(`${where}: audioUrl is not a valid URL: ${ep.audioUrl}`);
     }
-    // artwork_url is optional; if present it must be https on an allowed host.
-    if (ep.artwork_url !== undefined && ep.artwork_url !== null && String(ep.artwork_url).trim() !== '') {
-      try {
-        const artworkUrl = new URL(ep.artwork_url);
-        if (artworkUrl.protocol !== 'https:') {
-          errors.push(`${where}: artwork_url is not https: ${ep.artwork_url}`);
-        }
-        if (!ALLOWED_HOSTS.has(artworkUrl.hostname)) {
-          errors.push(`${where}: artwork_url host not allowlisted: ${artworkUrl.hostname}`);
-        }
-      } catch {
-        errors.push(`${where}: artwork_url is not a valid URL: ${ep.artwork_url}`);
+    if (typeof ep.audioType === 'string' && !/^audio\/[a-z0-9.+-]+$/i.test(ep.audioType)) {
+      errors.push(`${where}: audioType is not an audio/* MIME type: ${ep.audioType}`);
+    }
+    if (!Number.isInteger(ep.audioBytes) || ep.audioBytes < 0) {
+      errors.push(`${where}: audioBytes must be a non-negative integer: ${ep.audioBytes}`);
+    }
+    if (typeof ep.image === 'string' && (ep.image === '' || ep.image.length > 2000)) {
+      errors.push(`${where}: image must be a non-empty path under 2000 characters`);
+    }
+    for (const key of ['summary', 'notes']) {
+      if (typeof ep[key] === 'string' && ep[key].length > 20000) errors.push(`${where}: ${key} exceeds 20000 characters`);
+    }
+    if (ep.tags !== undefined) {
+      if (!Array.isArray(ep.tags) || ep.tags.some((t) => typeof t !== 'string' || t.length > 100)) {
+        errors.push(`${where}: tags must be an array of short strings`);
       }
-    }
-    if (Number.isNaN(Date.parse(ep.pub_date))) {
-      errors.push(`${where}: unparseable pub_date: ${ep.pub_date}`);
-    }
-    if (!/^\d+$/.test(String(ep.duration))) {
-      errors.push(`${where}: duration is not an integer number of seconds: ${ep.duration}`);
     }
   });
 
@@ -115,9 +99,15 @@ function validateEpisodes(source) {
 }
 
 if (require.main === module) {
-  const file = process.argv[2] || 'js/episodes.js';
-  const source = fs.readFileSync(file, 'utf8');
-  const { ok, errors, count } = validateEpisodes(source);
+  const file = process.argv[2] || 'data/episodes.json';
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    console.error(`Could not read/parse ${file}: ${err.message}`);
+    process.exit(1);
+  }
+  const { ok, errors, count } = validateEpisodes(data);
   if (!ok) {
     console.error(`Episode data validation failed (${errors.length} problem(s)):`);
     for (const err of errors.slice(0, 20)) console.error(`  - ${err}`);

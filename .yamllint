@@ -1,0 +1,9 @@
+# Matches .editorconfig (max_line_length = 120 for [*.yml]): action SHAs are
+# pinned in full by policy, so workflow `uses:` lines exceed 80 columns.
+extends: default
+
+rules:
+  line-length:
+    max: 120
+  comments:
+    min-spaces-from-content: 1

@@ -73,7 +73,7 @@ A lightweight static podcast player for the web.
 - **1,489 episodes** shipped as static data in `js/episodes.js`.
 - **No backend, no build step.** Open `index.html` in a browser; it works.
 - **Single `<audio>` element** drives playback; player state persists to `localStorage`.
-- **Category filtering** auto-categorizes episodes from titles via keyword rules in `js/categories.js`.
+- **Category filtering** auto-categorizes episodes from titles via `tags` stored in `data/episodes.json`
 - **Responsive, accessible** — ARIA labels, focus-visible rings, live regions, mobile-first CSS.
 - **Defense-in-depth CSP** via `<meta http-equiv="Content-Security-Policy">`; `script-src 'self'` only; no inline scripts.
 
@@ -87,15 +87,26 @@ Every file below is part of this repository. Agents must know each file's purpos
 |------|---------|---------------------|
 | `index.html` | Player page — HTML shell, episode grid, audio player bar, CSP meta | Yes |
 | `about.html` | About-the-show page — stats, segment list, cross-document view transitions | Yes |
-| `css/style.css` | All styles — CSS cascade layers (tokens, base, components, player, utilities), mobile-first, dark mode | Yes |
-| `js/categories.js` | Shared segment-category rules (extracted module, used by `app.js` and `about.js`) | Yes |
+| `css/tokens.css` | Design tokens (colors, type, spacing, motion) in cascade layer | Yes |
+| `css/base.css` | Reset, typography, global layout, a11y primitives in cascade layer | Yes |
+| `css/components.css` | Web Component styles (nav, cards, player, chips, buttons) in cascade layer | Yes |
+| `css/pages.css` | Page-specific styles (hero, grid, about, detail, 404) in cascade layer | Yes |
 | `js/theme.js` | Color-scheme handling (head script, CSP-safe external), theme toggle, `localStorage` pin | Yes |
-| `js/app.js` | Player page logic — rendering, playback, seek, volume, speed, keyboard shortcuts, resume | Yes |
-| `js/about.js` | About page logic — show stats, segment counts, derived from `EPISODES_DATA` | Yes |
-| `js/episodes.js` | `EPISODES_DATA` array (1,489 episodes), loaded as a classic script | Yes (regenerate + validate) |
+| `js/app.js` | Entry module — loads data, wires player, runs page renderer | Yes |
+| `js/episodes.js` | Data loading + page renderers (ES module), fetches `data/episodes.json` | Yes (regenerate + validate) |
+| `js/components/episode-card.js` | `<episode-card>` Web Component — one episode in the grid | Yes |
+| `js/components/podcast-player.js` | `<podcast-player>` Web Component — fixed bottom audio player | Yes |
+| `js/components/site-nav.js` | `<site-nav>` Web Component — sticky header with brand, links, theme toggle | Yes |
+| `js/icons.js` | Inline SVG icon set (self-hosted, no CDN fonts) | Yes |
+| `js/player.js` | Player glue — wires `<podcast-player>` to episode data + keyboard shortcuts | Yes |
+| `data/episodes.json` | Episode data source (1,489 entries, locked schema) — fetched at runtime | Yes (regenerate + validate) |
+| `data/site.json` | Show metadata (name, hosts, artwork, URL) — fetched at runtime | Yes |
 | `scripts/validate-episodes.js` | Episode-data validator — JSON schema, host allowlist, duplicate detection, length caps | Yes |
 | `scripts/validate-episodes.test.js` | Unit tests for `validate-episodes.js` (dependency-free Node) | Yes |
-| `tests/render-check.spec.js` | Playwright render smoke tests (index.html + about.html) | Yes |
+| `scripts/validate-urls.test.js` | Unit tests for runtime URL validation (`isAllowedAudioUrl`, `isSafeAssetPath`) | Yes |
+| `scripts/url-validation.js` | Shared pure URL-validation helpers (no DOM deps) | Yes |
+| `scripts/validate-feed.js` | Structural checks for feed.xml and sitemap.xml | Yes |
+| `tests/render-check.spec.js` | Playwright render smoke tests (all 5 pages) | Yes |
 | `playwright.config.js` | Playwright configuration — Chromium, local dev server on port 8000 | Yes |
 | `package.json` | Dependency manifest, npm scripts, engines (Node ^22.22.0 or >= 24.8.0), and the release `version` — lockstep with the newest CHANGELOG.md heading (Section 17) | Yes |
 | `package-lock.json` | Lockfile — regenerated with `npm install`; committed with dependency changes | Yes |
@@ -121,15 +132,15 @@ Every file below is part of this repository. Agents must know each file's purpos
 
 | Change type | Files to review/update |
 |-------------|------------------------|
-| Bug fix | `index.html` / `about.html` (root cause), `js/app.js` / `js/about.js` / `js/categories.js` (logic), `css/style.css` (styling), `.github/workflows/ci.yml` (if test-related), `CHANGELOG.md` |
-| New feature | `index.html` / `about.html` (implementation), `js/app.js` / `js/about.js` / `js/categories.js` / `js/theme.js` (logic), `css/style.css` (styling), `README.md` (docs), `CHANGELOG.md`, `.github/workflows/*.yml` (if CI/CD affected) |
-| Episode update | `js/episodes.js` (regenerate `EPISODES_DATA`), `CHANGELOG.md`, run `npm run check:episodes` |
+| Bug fix | `index.html` / `about.html` (root cause), `js/app.js` / `js/components/*.js` / `js/theme.js` (logic), `css/*.css` (styling), `.github/workflows/ci.yml` (if test-related), `CHANGELOG.md` |
+| New feature | `index.html` / `about.html` (implementation), `js/app.js` / `js/components/*.js` / `js/theme.js` (logic), `css/*.css` (styling), `README.md` (docs), `CHANGELOG.md`, `.github/workflows/*.yml` (if CI/CD affected) |
+| Episode update | `data/episodes.json` (regenerate entries), `CHANGELOG.md`, run `npm run check:episodes` |
 | CI/CD fix | `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, `package.json` (scripts/deps), `package-lock.json` |
 | Documentation | `README.md`, `AGENTS.md`, `CHANGELOG.md`, `SECURITY.md` |
 | Config change | `.gitignore`, `package.json`, `Makefile`, `.editorconfig`, `.github/dependabot.yml` |
 | Dependency update | `package.json`, `package-lock.json`, `CHANGELOG.md`, `.github/dependabot.yml` |
 
-**Always verify after any change:** `npx html-validate index.html about.html`, `npm run check:episodes`, and check for duplicate IDs or invalid HTML.
+**Always verify after any change:** `npx html-validate index.html about.html 404.html about/index.html episodes/index.html`, `npm run check:episodes`, and check for duplicate IDs or invalid HTML.
 
 ---
 
@@ -142,7 +153,7 @@ Every file below is part of this repository. Agents must know each file's purpos
 - `<meta http-equiv="Content-Security-Policy">` on every page — `script-src 'self'` only, no `'unsafe-inline'`.
 - No inline event handlers; attach listeners in JS.
 - `data-*` attributes for element metadata (e.g., `data-url`, `data-title`, `data-artwork`).
-- `<script>` tags load `js/categories.js` first, then `js/episodes.js`, then page-specific JS.
+- `<script>` tags load `js/theme.js` first (head), then page-specific ES modules (`<script type="module">`); `js/app.js` imports `js/components/*` and `js/episodes.js`
 - Lang attribute `lang="en"` on `<html>`.
 - Viewport meta: `width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes`.
 
@@ -163,10 +174,10 @@ Every file below is part of this repository. Agents must know each file's purpos
 - Use `data-*` attributes for element metadata.
 - `localStorage` access through guarded helpers (`storageGet`/`storageSet`/`storageRemove`) that catch private-mode errors.
 - All URLs validated with `/^https?:/i.test()` before assignment to `audio.src`.
-- `artwork_url` applied to `background-image` only when plain `https://` without quote/paren chars; `url(...)` token quoted.
+- `image` applied to artwork slots only when validated through `isSafeAssetPath` (no protocol, no absolute path, no `..`)
 - Debounce search input (150 ms).
 - No `innerHTML` for dynamic content; use DOM APIs (`createElement`, `textContent`, `append`).
-- Episode entries: `title`, `audio_url`, `artwork_url` (optional), `pub_date`, `duration` only — no unknown keys.
+- Episode entries: `id`, `title`, `published`, `duration`, `audioUrl`, `audioType`, `audioBytes`, `image`, `summary`, `notes`, `tags` only — no unknown keys
 
 ---
 
@@ -177,11 +188,13 @@ Run from the repository root (`/mnt/d/BlueLAN0/Podcast`).
 | Command | Purpose |
 |---------|---------|
 | `npm install` | Install dependencies (html-validate, Playwright) |
-| `npm run validate` | `html-validate index.html about.html` |
-| `npm run check:episodes` | `node scripts/validate-episodes.js` — validate `EPISODES_DATA` |
+| `npm run validate` | `html-validate index.html about.html 404.html about/index.html episodes/index.html` |
+| `npm run check:episodes` | `node scripts/validate-episodes.js` — validate `data/episodes.json` |
+| `npm run check:feed` | `node scripts/validate-feed.js` — validate feed.xml and sitemap.xml |
+| `npm run check:xml` | `xmllint --noout feed.xml sitemap.xml` |
 | `npm run lint` | Alias for `npm run validate` |
 | `npm run dev` | `python3 -m http.server 8000` — local dev server |
-| `npm test` | `npm run lint && npm run check:episodes && node scripts/validate-episodes.test.js` |
+| `npm test` | `npm run lint && npm run check:episodes && npm run check:feed && npm run check:xml && node scripts/validate-episodes.test.js && node scripts/validate-urls.test.js` |
 | `npm run test:render` | `playwright test` — render smoke tests |
 | `npm run audit` | `npm audit --audit-level=high` |
 | `make help` | List Makefile targets |
@@ -206,7 +219,7 @@ npm test                       # validate + episode checks + validator unit test
 
 ### 7.1 Bug fixes
 1. Verify the issue first (reproduce it).
-2. Fix the root cause in the relevant file (`index.html` / `about.html` / `js/app.js` / `js/about.js` / `js/categories.js` / `js/theme.js` / `css/style.css`).
+2. Fix the root cause in the relevant file (`index.html` / `about.html` / `js/app.js` / `js/components/*.js` / `js/theme.js` / `css/*.css`).
 3. Run `npm test`.
 4. Cut the release (Section 17): add the entry under `Fixed` in a dated `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md` and bump `version` in `package.json` to match.
 
@@ -218,35 +231,35 @@ npm test                       # validate + episode checks + validator unit test
 5. Update `README.md`, then cut the release: dated heading in `CHANGELOG.md` + `package.json` version bump (Section 17).
 
 ### 7.3 Episode updates
-1. Regenerate the `EPISODES_DATA` array in `js/episodes.js`.
-2. Each entry needs `title`, `audio_url`, `pub_date`, `duration`; `artwork_url` optional.
+1. Regenerate the entries in `data/episodes.json`.
+2. Each entry needs `id`, `title`, `published`, `duration`, `audioUrl`, `audioType`, `audioBytes`, `image`, `summary`, `notes`, `tags`.
 3. Audio URLs must be `https://traffic.omny.fm/` (validator enforces allowlist).
 4. Run `npm run check:episodes`.
 5. Cut the release: dated heading in `CHANGELOG.md` + `package.json` version bump (Section 17).
 
 ### 7.4 CSS changes
-1. Edit `css/style.css` within cascade layers.
+1. Edit the relevant `css/*.css` file within cascade layers.
 2. Verify mobile-first breakpoints (720px, 1024px, 768px, 767px, 639px, 480px).
 3. Run `npm run validate`.
 
 ### 7.5 JS changes
 1. Edit the relevant `js/*.js` file.
-2. Maintain separation of concerns: `categories.js` (shared rules), `theme.js` (color scheme), `app.js` (player page), `about.js` (about page).
+2. Maintain separation of concerns: `theme.js` (color scheme), `app.js` (entry/renderer), `js/components/*` (Web Components), `js/episodes.js` (data loading/rendering).
 3. Run `npm test`.
 
 ### 7.6 HTML changes
-1. Edit `index.html` or `about.html`.
+1. Edit `index.html` or `about.html` (or `about/index.html`, `episodes/index.html`, `404.html`).
 2. Preserve CSP meta, skip links, ARIA attributes, semantic structure.
-3. Run `npx html-validate index.html about.html`.
+3. Run `npx html-validate index.html about.html 404.html about/index.html episodes/index.html`.
 
 ---
 
 ## 8. Testing Checklist (before any commit)
 
-- [ ] No HTML validation errors (`npx html-validate index.html about.html`)
+- [ ] No HTML validation errors (`npx html-validate index.html about.html 404.html about/index.html episodes/index.html`)
 - [ ] All JavaScript syntax is valid (browser console, Node `node --check`)
 - [ ] Episode data is properly formatted JSON (`npm run check:episodes`)
-- [ ] Validator unit tests pass (`node scripts/validate-episodes.test.js`)
+- [ ] Validator unit tests pass (`node scripts/validate-episodes.test.js` and `node scripts/validate-urls.test.js`)
 - [ ] README reflects any new features
 - [ ] CHANGELOG reflects any user-facing changes under a dated release heading — no committed `[Unreleased]`
 - [ ] Release lockstep verified: newest `## [X.Y.Z]` heading in `CHANGELOG.md` === `version` in `package.json`
@@ -265,15 +278,16 @@ Deployed automatically to GitHub Pages via `.github/workflows/pages.yml` on push
 
 **Pre-deploy checks (all run in CI):**
 1. `npm ci` (Node 22)
-2. `npx html-validate index.html about.html`
+2. `npx html-validate index.html about.html 404.html about/index.html episodes/index.html`
 3. `npm run check:episodes`
 4. `node scripts/validate-episodes.test.js`
-5. `npm audit --audit-level=high`
-6. Build `_site/` with `index.html`, `about.html`, `podcast.png`, `css/`, `js/`
-7. Verify build output files exist
-8. Upload artifact via `actions/upload-pages-artifact@v3`
-9. Deploy via `actions/deploy-pages@v4`
-10. Post-deploy smoke check: HTTP 200 for all assets + CSP meta present
+5. `node scripts/validate-urls.test.js`
+6. `npm audit --audit-level=high`
+7. Build `_site/` with `index.html`, `about.html`, `404.html`, `podcast.png`, `css/`, `js/`, `data/`, `assets/`, `about/`, `episodes/`, `feed.xml`, `sitemap.xml`, `robots.txt`
+8. Verify build output files exist
+9. Upload artifact via `actions/upload-pages-artifact@v3`
+10. Deploy via `actions/deploy-pages@v4`
+11. Post-deploy smoke check: HTTP 200 for all assets + CSP meta present
 
 **Actions are pinned to full commit SHAs** — do not unpinned or floating tags.
 
@@ -340,10 +354,10 @@ Follow `PI_LOCAL_COMMIT_AND_MERGE.md`. All operations are **local-only** — no 
 
 This is a static, client-only site. No backend, no authentication, no database, no user-generated content.
 
-- **CSP** delivered via `<meta http-equiv="Content-Security-Policy">`. `script-src 'self'`; `object-src 'none'`; `form-action 'none'`; `base-uri 'none'`; `upgrade-insecure-requests`. `style-src` allows `https://fonts.googleapis.com`; `font-src` allows `https://fonts.gstatic.com`; `img-src 'self' data:`; `media-src https://traffic.omny.fm https://*.tritondigital.com`.
+- **CSP** delivered via `<meta http-equiv="Content-Security-Policy">`. `script-src 'self'`; `style-src 'self'`; `font-src 'self'`; `img-src 'self' data:`; `media-src https://traffic.omny.fm`; `connect-src 'self'`; `base-uri 'none'`; `object-src 'none'`; `form-action 'none'`; `upgrade-insecure-requests`.
 - **Episode data** static, validated by `scripts/validate-episodes.js` in CI on every push and PR (schema + host allowlist + duplicate detection).
 - **Audio** streamed directly from `traffic.omny.fm`. Third-party redirect (podtrac.com) removed — listener IPs are not shared with a tracker.
-- **No runtime dependencies** beyond two Google Fonts stylesheets.
+- **No runtime dependencies** (no Google Fonts, no CDN icons; system font stack + inline SVG icons).
 - **localStorage** holds playback position, volume, speed, and UI preferences only. Never credentials. Restored state validated (types, ranges, URL allowlist `http(s)` only) before use.
 - **Build/CI:** GitHub Actions pinned to full commit SHAs, least-privilege permissions, `persist-credentials: false`, `npm ci` + `npm audit --audit-level=high` on every push.
 
@@ -377,9 +391,9 @@ This is a static, client-only site. No backend, no authentication, no database, 
 1. **Read AGENTS.md before making any change.** This document is the single source of truth for agent behavior in this repository.
 2. **No framework, no bundler, no TypeScript.** Vanilla HTML/CSS/JS only.
 3. **No inline scripts.** CSP `script-src 'self'` forbids them. All JS in `js/*.js` files loaded via `<script src="...">`.
-4. **`js/categories.js` loads first.** It exposes `window.CategoryRules` and is required by `app.js` and `about.js`.
-5. **`js/episodes.js` loads second.** It defines `window.EPISODES_DATA` and is required by all page logic.
-6. **Episode schema is locked.** `title`, `audio_url`, `artwork_url` (optional), `pub_date`, `duration` only. Unknown keys are rejected by the validator.
+4. **`js/theme.js` loads first** (head script, applies color scheme before first paint).
+5. **`js/app.js` loads second** (ES module entry, imports `js/components/*` and `js/episodes.js`).
+6. **`js/episodes.js`** fetches `data/episodes.json` at runtime (no global `EPISODES_DATA`); episode schema is locked: `id`, `title`, `published`, `duration`, `audioUrl`, `audioType`, `audioBytes`, `image`, `summary`, `notes`, `tags` only.
 7. **Audio URLs must be `https://traffic.omny.fm/`.** Enforced by `scripts/validate-episodes.js`.
 8. **Run `npm test` before committing.** HTML validation, episode validation, validator unit tests must all pass.
 9. **Stage explicitly, never `git add .`.** Review every path before staging.
@@ -455,7 +469,7 @@ npm test && npm run audit
 **Repository root:** `/mnt/d/BlueLAN0/Podcast`
 **Current branch:** `main`
 **Entry points:** `index.html` (player), `about.html` (about)
-**Data source:** `js/episodes.js` (`EPISODES_DATA`)
+**Data source:** `data/episodes.json` (1,489 episodes, fetched at runtime by `js/episodes.js`)
 **Validator:** `scripts/validate-episodes.js`
 **Tests:** `scripts/validate-episodes.test.js`, `tests/render-check.spec.js`
 **CI:** `.github/workflows/ci.yml`

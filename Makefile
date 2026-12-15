@@ -5,20 +5,21 @@
 ## Default target
 help:
 	@echo "Available commands:"
-	@echo "  make install    - Install dependencies"
+	@echo "  make install    - Install dev dependencies (html-validate, Playwright)"
 	@echo "  make validate   - Validate HTML with html-validate"
 	@echo "  make lint       - Run linting checks"
 	@echo "  make dev        - Start local development server"
-	@echo "  make test       - Run full test suite (validate + episode checks)"
+	@echo "  make test       - Run full test suite (validate + episode + XML checks)"
 	@echo "  make clean      - Remove generated files"
 
-## Install dependencies
+## Install dev dependencies (not required to run the site)
 install:
 	npm install
 
 ## Validate HTML
 validate:
-	npx html-validate index.html about.html
+	npx html-validate index.html about.html 404.html \
+	  about/index.html episodes/index.html
 
 ## Run linting
 lint: validate
@@ -27,7 +28,7 @@ lint: validate
 dev:
 	python3 -m http.server 8000
 
-## Run tests (HTML validation, episode-data validation, validator unit tests)
+## Run tests (HTML validation, episode-data validation, XML validation, validator unit tests)
 test:
 	npm test
 

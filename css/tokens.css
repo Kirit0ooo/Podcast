@@ -1,0 +1,88 @@
+/* ============================================================
+   Second Date Update — "Neon Nights" design tokens
+   Dark-first theme. Light theme via [data-theme="light"] set by
+   js/theme.js before first paint; tokens resolve via light-dark()
+   off the root color-scheme.
+   ============================================================ */
+
+@layer tokens, base, components, pages;
+
+@layer tokens {
+  :root {
+    /* Dark-first: dark is the default; js/theme.js sets data-theme="light"
+       when the OS prefers light or the user pinned light. */
+    color-scheme: dark;
+
+    /* Surfaces & ink */
+    --bg: light-dark(#f3f5fb, #0a0d18);
+    --bg-2: light-dark(#e6ebf7, #101528);
+    --surface: light-dark(rgba(255, 255, 255, 0.78), rgba(18, 23, 43, 0.72));
+    --surface-solid: light-dark(#ffffff, #12172b);
+    --ink: light-dark(#131728, #e8ecf8);
+    --muted: light-dark(#49536e, #a7b0c8);
+    --rule: light-dark(rgba(19, 23, 40, 0.16), rgba(232, 236, 248, 0.16));
+
+    /* Neon accents. --accent-text passes 4.5:1 on --bg in both schemes. */
+    --accent: light-dark(#0b6478, #22d3ee);
+    --accent-2: light-dark(#a21caf, #e879f9);
+    --accent-soft: light-dark(rgba(11, 100, 120, 0.12), rgba(34, 211, 238, 0.14));
+    --accent-text: light-dark(#0b6478, #67e8f9);
+    --danger: light-dark(#b91c1c, #f87171);
+    --on-accent: light-dark(#ffffff, #06121a);
+
+    /* Type — system stacks only (no CDN fonts, per hard constraints) */
+    --font-display: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-body: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+    --fs-hero: clamp(2.5rem, 7.5vw, 5.25rem);
+    --fs-h1: clamp(2rem, 5vw, 3.25rem);
+    --fs-h2: clamp(1.35rem, 3vw, 1.9rem);
+    --fs-lede: clamp(1.05rem, 1rem + 0.5vw, 1.3rem);
+    --fs-body: 1rem;
+    --fs-sm: 0.875rem;
+    --fs-xs: 0.75rem; /* 12px floor for functional UI text */
+
+    /* Spacing scale */
+    --s1: 0.25rem;
+    --s2: 0.5rem;
+    --s3: 0.75rem;
+    --s4: 1rem;
+    --s5: 1.5rem;
+    --s6: 2.5rem;
+
+    /* Radii & glow */
+    --r-sm: 8px;
+    --r: 14px;
+    --r-lg: 22px;
+    --r-pill: 999px;
+    --glow: light-dark(0 8px 30px rgba(11, 100, 120, 0.18), 0 8px 40px rgba(34, 211, 238, 0.16));
+    --glow-strong: light-dark(0 10px 44px rgba(162, 28, 175, 0.22), 0 10px 54px rgba(232, 121, 249, 0.22));
+    --ring: 0 0 0 3px light-dark(rgba(11, 100, 120, 0.55), rgba(34, 211, 238, 0.65));
+
+    /* Layout */
+    --container: 1200px;
+    --nav-h: 64px;
+    --player-h: 96px;
+    --touch: 44px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --z-nav: 20;
+    --z-player: 100;
+
+    /* Motion */
+    --dur-fast: 150ms;
+    --dur: 300ms;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}

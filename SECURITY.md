@@ -39,17 +39,19 @@ database, and no user-generated content. The attack surface is therefore small:
   Scripts are restricted to same-origin (`'self'`), objects and forms are denied,
   and framing is not possible via CSP because GitHub Pages does not set headers.
   See "Known limitations" below.
-- **Episode data** is static and ships with the site; it is validated by
-  `scripts/validate-episodes.js` (schema + host allowlist) in CI on every push and PR.
+- **Episode data** is static and ships with the site (`data/episodes.json`); it is
+  validated by `scripts/validate-episodes.js` (schema + host allowlist + duplicate
+  detection) in CI on every push and PR. Show notes (`notes`) are sanitized at render
+  time (inert-document parse; scripts, inline handlers, and `javascript:` URLs stripped).
 - **Audio** is streamed directly from `traffic.omny.fm`. Earlier revisions routed
   playback through a third-party redirect (podtrac.com); this was removed so listener
   IPs are not shared with a tracker.
-- **No dependencies at runtime** — the page loads none beyond two Google Fonts
-  stylesheets. Fonts therefore see your IP and user agent; self-host them if that
-  matters to you.
-- **localStorage** holds playback position, volume, speed, and UI preferences only.
-  It never contains credentials. Restored state is validated (types, ranges, and an
-  allowlist of known episode URLs) before use.
+- **No dependencies at runtime and no CDN requests** — the page loads only same-origin
+  HTML/CSS/JS/images. Fonts are the system font stack; icons are inline SVG. Nothing
+  third-party ever sees your IP and user agent.
+- **localStorage** holds playback position per episode, volume, speed, and the theme
+  pin only. It never contains credentials. Restored state is validated (types, ranges,
+  and an allowlist of known episode IDs) before use.
 - **Build/CI**: GitHub Actions are pinned to full-length commit SHAs, run with
   least-privilege permissions and `persist-credentials: false`, and dependencies are
   installed with `npm ci` and audited (`npm audit --audit-level=high`) on every push.
@@ -64,11 +66,8 @@ database, and no user-generated content. The attack surface is therefore small:
   `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and
   `Referrer-Policy: strict-origin-when-cross-origin` is the recommended upgrade and
   can be done without changing this codebase.
-- **Third-party font CSS** from Google Fonts is not pinned by hash (their CSS varies
-  per user agent, so SRI is not possible). Risk is limited to CSS/font delivery;
-  `style-src` restricts it to the Google Fonts origin.
-- **Google Fonts privacy trade-off**: see above. No analytics or tracking scripts
-  are included.
+- **No third-party requests exist at all** since v2.0.0 (CDN fonts/icons removed),
+  so there is no font-CSS SRI concern and no analytics or tracking scripts.
 - **GitHub Pages availability and integrity** are provided by GitHub; there is no
   subresource integrity possible for the HTML entry point itself.
 

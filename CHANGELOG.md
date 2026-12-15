@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-15
+
+### Security
+- Player: `loadEpisode` now requires `https://` audio sources only (was `http(s)`), matching the episode-data validator's host allowlist — rejects unsafe protocol URLs at runtime
+- Player: artwork image paths are validated before use — no protocol, no absolute path, no `..` traversal — before being applied to the player artwork slot
+- Episode renderer: `latestArt.src` now validated through `isSafeAssetPath` before assignment
+
+### Fixed
+- Data load: `loadEpisodes`/`loadSite` now time out after 15s and retry up to 2 times automatically; error state shows a "Retry" button that re-runs boot with a fresh retry budget
+
+## [2.0.0] - 2026-12-14
+
+### Changed
+- BREAKING: full v2 refactor ("Neon Nights") — new architecture and design. Hard constraints: no backend, no build step, no framework, no runtime dependencies, no CDN assets
+- New page structure: `/` (hero + latest episode + searchable/filterable archive of all 1,489 episodes), `/about/`, `/episodes/?ep=<id>` (per-episode detail via query param), `/404.html`; old `/about.html` kept as a meta-refresh redirect
+- Episode data moved from `js/episodes.js` global to `data/episodes.json` (fetched at runtime) + `data/site.json`; new locked schema: `id`, `title`, `published`, `duration` (HH:MM:SS), `audioUrl`, `audioType`, `audioBytes`, `image`, `summary`, `notes`, `tags` — validated by `scripts/validate-episodes.js` (rewritten, with tests)
+- UI rebuilt on Web Components (light DOM): `<site-nav>`, `<episode-card>`, `<podcast-player>`; JS now ES2020 modules (`<script type="module">`); CSS split into `css/tokens.css` / `base.css` / `components.css` / `pages.css` with cascade layers
+- Design system: dark-first neon palette as CSS custom properties, light theme via `prefers-color-scheme` + persisted toggle (`js/theme.js` applies it pre-paint), glassmorphism with solid fallback, gradient borders, glow shadows, `clamp()` fluid type 320px–2560px, CSS Grid + container queries, cross-document view transitions (wrapped in `prefers-reduced-motion: no-preference`), transform/opacity-only animations
+- Custom player: play/pause, prev/next, ±15s, seek bar, time readouts, volume + mute, speed 0.75×–2×, per-episode resume in `localStorage`, keyboard shortcuts (Space, ←/→, ↑/↓, M), error status, native `<audio controls>` kept as no-JS fallback
+- Removed CDN dependencies: Google Fonts (Anton/Newsreader) and Material Icons replaced by system font stack + inline SVG icons; CSP tightened to `script-src 'self'; style-src 'self'; font-src 'self'` plus `img-src 'self' data:`, `media-src https://traffic.omny.fm`, `connect-src 'self'`
+- Added `feed.xml` (RSS 2.0 + iTunes namespace, one item per episode, hand-maintained), `sitemap.xml`, `robots.txt`, Open Graph/Twitter Cards, canonical URLs, JSON-LD (`PodcastSeries`/`PodcastEpisode`)
+- CI/deploy: validate all five HTML pages, episode JSON, feed/sitemap (`scripts/validate-feed.js` + `xmllint --noout`), build `_site/` from the new tree, post-deploy smoke check over the new asset paths
+
+### Added
+- `docs/AUDIT.md` (pre-refactor inventory, link/asset checks, open questions) and `docs/CHANGELOG.md` (v2 summary)
+- `assets/icon.svg` (self-authored favicon) + `assets/podcast.png`; `podcast.png` kept at root for external hotlinks
+- Search + segment (tag) filtering preserved on the home archive; about page stats/segments now derived from `tags`
+
+### Removed
+- Google Fonts / Material Icons CDN requests (privacy + no-CDN constraint)
+- `js/categories.js` (keyword rules now baked into `tags` in `data/episodes.json`)
+- `scripts/restore-player-state.test.js` (tested internals of the deleted monolithic `js/app.js`)
+
+### Notes
+- `audioBytes` is 0 (unknown), `summary`/`notes` are empty (no descriptions in source), `published` truncated to date-only — all recorded with open questions in `docs/AUDIT.md`
+- feed.xml must be updated in the same commit as `data/episodes.json` when episodes change
+- With JS disabled, all prose renders; the episode list needs JS (static `<noscript>` fallback links to the JSON)
+
 ## [1.1.1] - 2026-12-14
 
 ### Changed

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kirit0ooo.github.io/Podcast/sitemap.xml

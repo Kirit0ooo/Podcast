@@ -60,6 +60,7 @@ class PodcastPlayer extends HTMLElement {
 
     const bar = document.createElement('div');
     bar.className = 'player-bar glass';
+    bar.dataset.empty = '1';
 
     // Now-playing
     const np = document.createElement('div');
@@ -111,6 +112,9 @@ class PodcastPlayer extends HTMLElement {
     seek.value = '0';
     seek.step = '1';
     seek.setAttribute('aria-label', 'Seek through episode');
+    seek.setAttribute('aria-valuemin', '0');
+    seek.setAttribute('aria-valuemax', '1000');
+    seek.setAttribute('aria-valuenow', '0');
     const times = document.createElement('div');
     times.className = 'times';
     const cur = document.createElement('span');
@@ -139,6 +143,9 @@ class PodcastPlayer extends HTMLElement {
     volSlider.value = '100';
     volSlider.step = '1';
     volSlider.setAttribute('aria-label', 'Volume');
+    volSlider.setAttribute('aria-valuemin', '0');
+    volSlider.setAttribute('aria-valuemax', '100');
+    volSlider.setAttribute('aria-valuenow', '100');
     vol.append(muteBtn, volSlider);
     const speed = document.createElement('select');
     speed.className = 'speed';
@@ -159,7 +166,7 @@ class PodcastPlayer extends HTMLElement {
     status.setAttribute('aria-live', 'polite');
     this.append(bar, status);
 
-    this.#els = { art, npTitle, playBtn, seek, cur, dur, muteBtn, volSlider, speed, status };
+    this.#els = { bar, art, npTitle, playBtn, seek, cur, dur, muteBtn, volSlider, speed, status };
 
     // Wire events
     playBtn.addEventListener('click', () => this.toggle());
@@ -176,6 +183,7 @@ class PodcastPlayer extends HTMLElement {
     seek.addEventListener('change', () => this.#saveNow());
     volSlider.addEventListener('input', () => {
       this.#audio.volume = Number(volSlider.value) / 100;
+      volSlider.setAttribute('aria-valuenow', volSlider.value);
       this.#syncMute();
       this.#saveNow();
     });
@@ -187,6 +195,7 @@ class PodcastPlayer extends HTMLElement {
         this.#audio.volume = this.#prevVolume > 0 ? this.#prevVolume : 1;
       }
       volSlider.value = String(Math.round(this.#audio.volume * 100));
+      volSlider.setAttribute('aria-valuenow', volSlider.value);
       this.#syncMute();
       this.#saveNow();
     });
@@ -236,6 +245,7 @@ class PodcastPlayer extends HTMLElement {
       return;
     }
     this.#current = ep;
+    this.#els.bar.removeAttribute('data-empty');
     this.#audio.src = ep.audioUrl;
     this.#audio.load();
     this.#els.npTitle.textContent = ep.title || 'Untitled episode';
@@ -318,6 +328,8 @@ class PodcastPlayer extends HTMLElement {
     this.#els.dur.textContent = Number.isFinite(d) ? fmtTime(d) : '--:--';
     if (Number.isFinite(d) && d > 0) {
       this.#els.seek.value = String(Math.round((c / d) * 1000));
+      this.#els.seek.setAttribute('aria-valuenow', this.#els.seek.value);
+      this.#els.seek.setAttribute('aria-valuetext', `${fmtTime(c)} of ${fmtTime(d)}`);
     }
   }
 

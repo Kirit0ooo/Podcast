@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.8] - 2026-12-15
+
+### Changed
+- UI polish: player bar rebalanced (wider progress share, tighter gap), playing-state accent on the bar and play button, larger time readouts, `data-empty` idle treatment, and ≥44px touch targets on range sliders and the speed selector; seek/volume sliders now expose `aria-valuenow`/`aria-valuetext` for screen readers
+- UI polish: hero orb removed — the sound visualizer is now a free-floating row of bars in the hero with subtle idle breathing and an energetic bounce while playing, no enclosing container
+
 ## [2.0.7] - 2026-12-15
 
 ### Fixed

@@ -265,9 +265,9 @@
   }
   .player-bar {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.6fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 2fr) auto;
     align-items: center;
-    gap: var(--s4);
+    gap: var(--s3);
     max-width: var(--container);
     min-height: var(--player-h);
     margin: 0 auto var(--s3);
@@ -279,6 +279,7 @@
     -webkit-backdrop-filter: blur(18px);
     box-shadow: var(--glow-strong);
   }
+  body.playing .player-bar { border-color: var(--accent); }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .player-bar { background: var(--surface-solid); }
   }
@@ -289,6 +290,9 @@
     .prog { grid-area: prog; }
     .extra { grid-area: extra; }
   }
+  .player-bar[data-empty] { opacity: 0.85; }
+  .player-bar[data-empty] .np-title { color: var(--muted); }
+  .player-bar[data-empty] .ctrls { opacity: 0.6; }
   .np {
     display: flex;
     align-items: center;
@@ -343,6 +347,7 @@
     box-shadow: var(--glow);
   }
   .pbtn-play:hover { color: var(--on-accent); box-shadow: var(--glow-strong); }
+  body.playing .pbtn-play { box-shadow: var(--glow-strong); filter: brightness(1.1); }
   .prog { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
   .prog input[type="range"] {
     flex: 1;
@@ -350,28 +355,32 @@
     accent-color: var(--accent);
     min-height: var(--touch);
     cursor: pointer;
+    margin-block: var(--s1);
   }
   .times {
     display: flex;
     gap: var(--s2);
     font-family: var(--font-mono);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
+    font-weight: 700;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .extra { display: flex; align-items: center; gap: var(--s3); }
   .vol { display: flex; align-items: center; gap: var(--s2); }
-  .vol input[type="range"] { width: 84px; accent-color: var(--accent); min-height: var(--touch); cursor: pointer; }
+  .vol input[type="range"] { width: 84px; accent-color: var(--accent); min-height: var(--touch); cursor: pointer; margin-block: var(--s1); }
   .speed {
     min-height: var(--touch);
+    height: var(--touch);
     border-radius: var(--r-pill);
     border: 1px solid var(--rule);
     background: transparent;
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
-    padding: var(--s1) var(--s3);
+    padding: var(--s2) var(--s4);
+    cursor: pointer;
   }
   .player-status {
     max-width: var(--container);

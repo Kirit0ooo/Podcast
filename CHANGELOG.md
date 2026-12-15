@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-15
+
+### Fixed
+- CI: install `libxml2-utils` (provides `xmllint`) before the feed/sitemap XML validation step so `npm run check:xml` does not fail with "xmllint: not found" on the runner
+
 ## [2.0.1] - 2026-12-15
 
 ### Security

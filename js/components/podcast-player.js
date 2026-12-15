@@ -69,7 +69,7 @@ class PodcastPlayer extends HTMLElement {
     art.alt = '';
     art.width = 48;
     art.height = 48;
-    art.src = new URL('../assets/podcast.png', import.meta.url).href;
+    art.src = new URL('../../assets/podcast.png', import.meta.url).href;
     const npText = document.createElement('div');
     npText.className = 'np-text';
     const npLabel = document.createElement('span');
@@ -240,7 +240,7 @@ class PodcastPlayer extends HTMLElement {
     this.#audio.load();
     this.#els.npTitle.textContent = ep.title || 'Untitled episode';
     if (ep.image && !ep.image.startsWith('/') && /^[a-z0-9._/-]+$/i.test(ep.image) && !ep.image.includes('..')) {
-      this.#els.art.src = new URL(`../${ep.image}`, import.meta.url).href;
+      this.#els.art.src = new URL(`../../${ep.image}`, import.meta.url).href;
     }
     this.#setStatus('Loading episode…');
     if (autoplay) {

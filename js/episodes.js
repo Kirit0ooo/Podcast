@@ -260,6 +260,7 @@ export function renderDetail(episodes, site) {
   if (!ep) {
     detail.replaceChildren();
     const h = document.createElement('h1');
+    h.id = 'detailTitle';
     h.textContent = 'Episode not found';
     const p = document.createElement('p');
     p.className = 'detail-body';

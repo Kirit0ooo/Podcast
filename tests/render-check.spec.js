@@ -31,7 +31,7 @@ test('home renders hero, latest episode, grid and player', async ({ page }) => {
 
 test('episode detail page renders from ?ep= and updates title', async ({ page }) => {
   const errors = await collectErrors(page);
-  await page.goto('/episodes/?ep=full-show-halloween-costume-reveal-horror-fest-date-monster-laser-stories-10-30', { waitUntil: 'networkidle' });
+  await page.goto('/episodes/?ep=full-show-halloween-costume-reveal-horror-fest-date-monster-laser-stories-10-30', { waitUntil: 'domcontentloaded' });
 
   await expect(page.locator('#detailTitle')).not.toHaveText('Loading…');
   await expect(page.locator('#detailMeta')).toContainText('2026');

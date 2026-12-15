@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.6] - 2026-12-15
+
+### Fixed
+- CSP: `media-src` on all pages now also allows `https://iheartmedia.mc.tritondigital.com`, the redirect target that `traffic.omny.fm` issues for episode audio. Without it, the browser blocked the redirected `<audio>` source (CSP media-src violation) and playback failed. The authored `audioUrl` stays on `traffic.omny.fm`; no data changed.
+
 ## [2.0.5] - 2026-12-15
 
 ### Fixed

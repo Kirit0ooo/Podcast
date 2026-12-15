@@ -4,8 +4,14 @@
 
 const fs = require('fs');
 
-// All episode audio is served directly from the host's CDN (tracking redirects removed).
-const ALLOWED_HOSTS = new Set(['traffic.omny.fm']);
+// All episode audio is authored on traffic.omny.fm, but that host issues an
+// HTTP redirect to iheartmedia.mc.tritondigital.com (the actual media host).
+// Both hosts are allowlisted so the validator stays consistent with the CSP
+// media-src directive, which must permit the redirect target the browser loads.
+const ALLOWED_HOSTS = new Set([
+  'traffic.omny.fm',
+  'iheartmedia.mc.tritondigital.com',
+]);
 
 // Locked schema — unknown keys are rejected.
 const ALLOWED_EPISODE_KEYS = new Set([

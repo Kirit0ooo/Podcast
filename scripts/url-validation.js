@@ -2,8 +2,15 @@
 // No DOM or browser dependencies — safe to import under Node.
 // Shared source of truth so runtime validation and tests never diverge.
 
-// All episode audio is served from the show's CDN (tracking redirects removed).
-export const ALLOWED_AUDIO_HOSTS = new Set(['traffic.omny.fm']);
+// All episode audio is authored on traffic.omny.fm, but that host issues an
+// HTTP redirect to iheartmedia.mc.tritondigital.com (the actual media host).
+// Both hosts must be allowlisted: traffic.omny.fm for the authored audioUrl
+// and iheartmedia.mc.tritondigital.com for the redirect target the browser
+// actually loads. CSP media-src mirrors this same two-host set.
+export const ALLOWED_AUDIO_HOSTS = new Set([
+  'traffic.omny.fm',
+  'iheartmedia.mc.tritondigital.com',
+]);
 
 /** True only when url is an https:// URL on an allowlisted host. */
 export function isAllowedAudioUrl(url) {

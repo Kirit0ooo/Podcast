@@ -234,7 +234,7 @@ npm test                       # validate + episode checks + validator unit test
 ### 7.3 Episode updates
 1. Regenerate the entries in `data/episodes.json`.
 2. Each entry needs `id`, `title`, `published`, `duration`, `audioUrl`, `audioType`, `audioBytes`, `image`, `summary`, `notes`, `tags`.
-3. Audio URLs must be `https://traffic.omny.fm/` (validator enforces allowlist).
+3. Audio URLs must be `https://traffic.omny.fm/` (validator enforces allowlist; `iheartmedia.mc.tritondigital.com` is also allowlisted as the redirect target).
 4. Run `npm run check:episodes`.
 5. Cut the release: dated heading in `CHANGELOG.md` + `package.json` version bump (Section 17).
 
@@ -355,9 +355,9 @@ Follow `PI_LOCAL_COMMIT_AND_MERGE.md`. All operations are **local-only** — no 
 
 This is a static, client-only site. No backend, no authentication, no database, no user-generated content.
 
-- **CSP** delivered via `<meta http-equiv="Content-Security-Policy">`. `script-src 'self'`; `style-src 'self'`; `font-src 'self'`; `img-src 'self' data:`; `media-src https://traffic.omny.fm`; `connect-src 'self'`; `base-uri 'none'`; `object-src 'none'`; `form-action 'none'`; `upgrade-insecure-requests`.
+- **CSP** delivered via `<meta http-equiv="Content-Security-Policy">`. `script-src 'self'`; `style-src 'self'`; `font-src 'self'`; `img-src 'self' data:`; `media-src https://traffic.omny.fm https://iheartmedia.mc.tritondigital.com`; `connect-src 'self'`; `base-uri 'none'`; `object-src 'none'`; `form-action 'none'`; `upgrade-insecure-requests`.
 - **Episode data** static, validated by `scripts/validate-episodes.js` in CI on every push and PR (schema + host allowlist + duplicate detection).
-- **Audio** streamed directly from `traffic.omny.fm`. Third-party redirect (podtrac.com) removed — listener IPs are not shared with a tracker.
+- **Audio** streamed from `traffic.omny.fm`, which redirects to `iheartmedia.mc.tritondigital.com` (the actual media host). Both hosts are allowlisted in CSP `media-src` and the validator allowlists; podtrac.com tracking redirect removed — listener IPs are not shared with a tracker.
 - **No runtime dependencies** (no Google Fonts, no CDN icons; system font stack + inline SVG icons).
 - **localStorage** holds playback position, volume, speed, and UI preferences only. Never credentials. Restored state validated (types, ranges, URL allowlist `http(s)` only) before use.
 - **Build/CI:** GitHub Actions pinned to full commit SHAs, least-privilege permissions, `persist-credentials: false`, `npm ci` + `npm audit --audit-level=high` on every push.
@@ -395,7 +395,7 @@ This is a static, client-only site. No backend, no authentication, no database, 
 4. **`js/theme.js` loads first** (head script, applies color scheme before first paint).
 5. **`js/app.js` loads second** (ES module entry, imports `js/components/*` and `js/episodes.js`).
 6. **`js/episodes.js`** fetches `data/episodes.json` at runtime (no global `EPISODES_DATA`); episode schema is locked: `id`, `title`, `published`, `duration`, `audioUrl`, `audioType`, `audioBytes`, `image`, `summary`, `notes`, `tags` only.
-7. **Audio URLs must be `https://traffic.omny.fm/`.** Enforced by `scripts/validate-episodes.js`.
+7. **Audio URLs must be `https://traffic.omny.fm/`.** `iheartmedia.mc.tritondigital.com` is also allowlisted as the redirect target. Enforced by `scripts/validate-episodes.js`.
 8. **Run `npm test` before committing.** HTML validation, episode validation, validator unit tests must all pass.
 9. **Stage explicitly, never `git add .`.** Review every path before staging.
 10. **Conventional commits only.** `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `style:`, `test:`, `ci:`.

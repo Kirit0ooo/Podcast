@@ -44,6 +44,9 @@ jobs:
       - name: Verify episode data structure
         run: npm run check:episodes
 
+      - name: Install libxml2-utils (provides xmllint)
+        run: sudo apt-get update -y && sudo apt-get install -y libxml2-utils
+
       - name: Verify feed and sitemap
         run: npm run check:feed && npm run check:xml
 

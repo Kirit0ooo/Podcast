@@ -23,7 +23,7 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.66.0",
-    "html-validate": "^11.28.0",
+    "html-validate": "^11.29.0",
     "playwright": "^1.66.0"
   },
   "engines": {
